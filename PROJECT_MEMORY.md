@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-014 | Owner-only unused removal implemented; SQL and frontend CI passed.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-014 | Owner-only unused removal; SQL and browser 10/10 passed.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -94,7 +94,7 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 
 ## 7. Latest checkpoint — FMV2-014
 - Implemented owner-only permanent removal for archived zero-opening-balance cash boxes with no movement/method references and inactive methods never used by any payment, including voids. SQL guard retains identity, creator and opening balance protections; no trigger disabling. UI confirmation and error feedback. FM-D40: retain any historical/referenced item; archive/disable before removal.
-- Tested commit b2e88fdc9a2bb8065d4b94e24aa709880db5914f. [SQL CI 49992579996](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992579996) success, ten named assertion blocks and rollback verified; [frontend CI 49992580058](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992580058) success, Telegram 12/12, typecheck/lint/build; [browser regression 49992579988](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992579988) success 9/9. Added dedicated removal UI scenario in commit 039d2794c0f88ba0aac43647a56eab0d489701d0; [expanded browser run 49992707185](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992707185) pending at checkpoint, verify actual result before claiming.
+- Tested commit b2e88fdc9a2bb8065d4b94e24aa709880db5914f. [SQL CI 49992579996](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992579996) success, ten named assertion blocks and rollback verified; [frontend CI 49992580058](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992580058) success, Telegram 12/12, typecheck/lint/build; [browser regression 49992579988](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992579988) success 9/9. Added dedicated removal UI scenario in commit 039d2794c0f88ba0aac43647a56eab0d489701d0; [expanded browser run 49992707185](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992707185) completed successfully, job 154099938455; logs confirm 10/10 including safe-removal-ui.
 - [FMV2-014 report](docs/FMV2_014_SAFE_REMOVAL_REPORT.md). Read-only Supabase inventory: TrainerPro active, old staging INACTIVE, no dev branches. Backup not verified; no restore or paid resources created.
 - P01/P02 and P07 still open; real-schema staging/migration/cleanup/audit/concurrency and full release tests pending. P03/P04 safe removal source implemented, synthetic SQL tested; P05 durable cross-reload payment recovery remains open. Next: durable recovery and real-schema staging/backup gate. No hosted database changes, main merge, or deployment.
 
@@ -175,7 +175,7 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 
 | 2026-12-17 | FMV2-013 / FM-D38–39 | Isolated Chromium 9/9 and frontend CI passed; fixed preservation of custom receipt/student history labels. See QA report; no hosted changes. |
 
-| 2026-12-17 | FMV2-014 / FM-D40 | Safe unused-only deletion SQL/UI implemented, SQL 10 assertion blocks and frontend CI passed, browser regression 9/9. Dedicated removal scenario awaiting verification; staging inactive. No hosted changes. |
+| 2026-12-17 | FMV2-014 / FM-D40 | Safe unused-only deletion SQL/UI implemented, SQL 10 assertion blocks and frontend CI passed, browser regression 9/9. Expanded browser 10/10 passed; staging inactive. No hosted changes. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
