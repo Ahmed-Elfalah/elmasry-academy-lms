@@ -57,6 +57,8 @@ jobs:
           test "$(psql -X -Atc "select to_regclass('public.payment_methods') is null")" = t
           echo 'Verified rollback and synthetic contract.'
 
+      - name: Rehearse release cleanup and outbox isolation with actual guard bodies
+        run: bash docs/fmv2-drafts/P04_ci_release_guard_rehearsal.sh
       - name: Commit release rehearsal to disposable database only
         run: bash docs/fmv2-drafts/P02_ci_release_rehearsal.sh
       - name: Independent session concurrency checks
