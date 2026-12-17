@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Never connect to hosted DB. No external services, secrets in SQL logs or plaintext artifacts.
+set +x
+set -euo pipefail
+umask 077
+: "${FMV2_BACKUP_PASSPHRASE:?missing encryption secret}"
+w="$(mktemp -d "$RUNNER_TEMP/fmv2-restore.XXXXXXXX")"
+input="$RUNNER_TEMP/fmv2-restore-input"
+export GNUPGHOME="$w/gnupg"
+mkdir -m 700 "$GNUPGHOME"
+cleanup() {
+  (cd "$w/local" && supabase stop --no-backup >/dev/null 2>&1) || true
+  rm -rf -- "$w" "$input"
+}
+trap cleanup EXIT
+(cd "$input" && sha256sum -c trainerpro-production.tar.gpg.sha256 >/dev/null)
+gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 --decrypt "$input/trainerpro-production.tar.gpg" 3<<<"$FMV2_BACKUP_PASSPHRASE" >"$w/backup.tar" 2>"$w/gpg.log"
+test "$(tar -tf "$w/backup.tar" | LC_ALL=C sort | tr '\n' ' ')" = 'SHA256SUMS data.sql roles.sql schema.sql '
+tar -xf "$w/backup.tar" -C "$w" --no-same-owner --no-same-permissions
+(cd "$w" && sha256sum -c SHA256SUMS >/dev/null)
+echo 'PASS actual archive decryption and checksums'
+mkdir "$w/local"
+cd "$w/local"
+supabase init >"$w/start.log" 2>&1
+if ! supabase db start >>"$w/start.log" 2>&1; then
+  echo 'Local Supabase database startup failed; no restore attempted.'; exit 1
+fi
+# CLI-created local database ONLY. Disable external network access before import.
+db_container="$(docker ps --filter 'name=^/supabase_db_' --format '{{.ID}}')"
+test "$(printf '%s\n' "$db_container" | wc -l)" = 1
+test -n "$db_container"
+# Disable pg_net, cron workers if present by using an isolated network and no external services.
+# Docker exec via Unix socket remains available after disconnect.
+for net in $(docker inspect --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$db_container"); do
+  docker network disconnect "$net" "$db_container"
+done
+test "$(docker inspect --format '{{len .NetworkSettings.Networks}}' "$db_container")" = 0
+echo 'PASS local database network isolation'
+# Copy files only into local container; no SQL text or raw error messages printed.
+for f in roles.sql schema.sql data.sql; do docker cp "$w/$f" "$db_container:/tmp/fmv2-$f"; done
+if ! docker exec -u postgres "$db_container" psql -X -U postgres -d postgres --single-transaction -v ON_ERROR_STOP=1 -f /tmp/fmv2-roles.sql -f /tmp/fmv2-schema.sql -c 'SET session_replication_role=replica' -f /tmp/fmv2-data.sql >"$w/restore.log" 2>&1; then
+  # Report only SQLSTATE, if present, never raw data, SQL, identifiers or credentials.
+  echo 'Actual archive restore failed; no production changes.'
+  exit 1
+fi
+docker exec -u postgres "$db_container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -At <<'SQL' >"$w/check.log" 2>&1
+DO $qa$
+BEGIN
+ IF (SELECT count(*) FROM public.payments)<>5 OR (SELECT count(*) FROM public.expenses)<>2
+ OR (SELECT count(*) FROM public.cash_box_transfers)<>2 OR (SELECT count(*) FROM public.cash_boxes)<>3
+ OR (SELECT count(*) FROM public.students)<>5 OR (SELECT count(*) FROM public.courses)<>2
+ OR (SELECT count(*) FROM public.enrollments)<>5
+ OR (SELECT count(*) FROM public.admins)<>3
+ OR (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relrowsecurity)<>17
+ THEN RAISE EXCEPTION 'Restored baseline mismatch'; END IF;
+ IF EXISTS(SELECT 1 FROM public.admins a LEFT JOIN auth.users u ON u.id=a.auth_user_id WHERE u.id IS NULL)
+ THEN RAISE EXCEPTION 'Restored auth relationship mismatch'; END IF;
+END;$qa$;
+SQL
+echo 'PASS actual archive restore and application baseline checks'
