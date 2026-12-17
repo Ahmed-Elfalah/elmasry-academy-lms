@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-013 | Isolated Chromium 9/9 passed; custom receipt labels preserved.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-014 | Owner-only unused removal implemented; SQL and frontend CI passed.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,13 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-013
+## 7. Latest checkpoint — FMV2-014
+- Implemented owner-only permanent removal for archived zero-opening-balance cash boxes with no movement/method references and inactive methods never used by any payment, including voids. SQL guard retains identity, creator and opening balance protections; no trigger disabling. UI confirmation and error feedback. FM-D40: retain any historical/referenced item; archive/disable before removal.
+- Tested commit b2e88fdc9a2bb8065d4b94e24aa709880db5914f. [SQL CI 49992579996](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992579996) success, ten named assertion blocks and rollback verified; [frontend CI 49992580058](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992580058) success, Telegram 12/12, typecheck/lint/build; [browser regression 49992579988](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992579988) success 9/9. Added dedicated removal UI scenario in commit 039d2794c0f88ba0aac43647a56eab0d489701d0; [expanded browser run 49992707185](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992707185) pending at checkpoint, verify actual result before claiming.
+- [FMV2-014 report](docs/FMV2_014_SAFE_REMOVAL_REPORT.md). Read-only Supabase inventory: TrainerPro active, old staging INACTIVE, no dev branches. Backup not verified; no restore or paid resources created.
+- P01/P02 and P07 still open; real-schema staging/migration/cleanup/audit/concurrency and full release tests pending. P03/P04 safe removal source implemented, synthetic SQL tested; P05 durable cross-reload payment recovery remains open. Next: durable recovery and real-schema staging/backup gate. No hosted database changes, main merge, or deployment.
+
+### Previous checkpoint — FMV2-013
 - P07 started. Added tests/fmv2-browser harness and branch-only browser CI using actual React pages/forms with synthetic mocked APIs, auth/locale, blocked external requests; no production test credentials or deployed services.
 - Verified [browser CI 49991593261](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49991593261) 8/8 on commit 29398d5cc7d1fedc99ba347d8a04992e17cb357d. Fixed ReceiptModal and StudentDetailsPage to preserve custom method labels verbatim, commit 94b8dc4e5995b097c842bbe03a4cb16373fdb33b; verified expanded [browser CI 49991801028](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49991801028) 9/9, job 154096983737, screenshot artifact upload. Logs inspected.
 - Latest [frontend CI 49991801064](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49991801064) success 10/10 workflow steps, Telegram 12/12, typecheck/lint/build passed. [QA report](docs/FMV2_013_BROWSER_QA_REPORT.md), updated commit e01e0181f3bb536573013e1fb6e52b344c4cfc03.
@@ -168,6 +174,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-012 / FM-D37 | Course dashboard cards and server aggregate integration implemented; frontend CI 49990853161 passed. No hosted changes. |
 
 | 2026-12-17 | FMV2-013 / FM-D38–39 | Isolated Chromium 9/9 and frontend CI passed; fixed preservation of custom receipt/student history labels. See QA report; no hosted changes. |
+
+| 2026-12-17 | FMV2-014 / FM-D40 | Safe unused-only deletion SQL/UI implemented, SQL 10 assertion blocks and frontend CI passed, browser regression 9/9. Dedicated removal scenario awaiting verification; staging inactive. No hosted changes. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
