@@ -5,7 +5,11 @@ set -euo pipefail
 umask 077
 mode="${1:?mode required}"
 case "$mode" in fixture|production) ;; *) exit 2;; esac
-: "${FMV2_DB_URL:?missing database connection secret}"
+if [[ "$mode" == production ]]; then
+  : "${FMV2_DB_PASSWORD:?missing FMV2_DB_PASSWORD environment secret}"
+else
+  : "${FMV2_DB_URL:?missing fixture database URL}"
+fi
 : "${FMV2_BACKUP_PASSPHRASE:?missing encryption secret}"
 if (( ${#FMV2_BACKUP_PASSPHRASE} < 32 )) || [[ "$FMV2_BACKUP_PASSPHRASE" == *$'\n'* ]]; then
   echo 'Encryption secret must be at least 32 characters, single line.'; exit 2
@@ -13,23 +17,22 @@ fi
 # Strict target allowlist; URL is never emitted to workflow logs.
 url="$(python3 - "$mode" <<'PY'
 import os,sys,urllib.parse as u
-p=u.urlsplit(os.environ['FMV2_DB_URL'])
-host=p.hostname or ''
-user=u.unquote(p.username or '')
-if p.scheme not in ('postgresql','postgres') or p.port!=5432 or p.path!='/postgres' or not p.password or p.fragment:
-    raise SystemExit('Unexpected connection format')
 if sys.argv[1]=='production':
     ref='urmkcixqpoqkiosihhal'
-    direct=host==f'db.{ref}.supabase.co' and user=='postgres'
-    pool=host.endswith('.pooler.supabase.com') and user==f'postgres.{ref}'
-    if not (direct or pool): raise SystemExit('Wrong database target; use TrainerPro session pooler')
-    q=dict(u.parse_qsl(p.query))
-    if set(q)-{'sslmode'} or q.get('sslmode','require') not in ('require','verify-full'):
-        raise SystemExit('Unexpected TLS options')
-    p=p._replace(query=u.urlencode({'sslmode':q.get('sslmode','require')}))
+    password=os.environ['FMV2_DB_PASSWORD']
+    # Treat the entire value as a raw password; never parse or print it in errors.
+    if not password or '\n' in password or '\r' in password:
+        raise SystemExit('Invalid password secret format')
+    print('postgresql://postgres.'+ref+':'+u.quote(password,safe='')+
+          '@aws-1-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require')
 else:
-    if host!='127.0.0.1' or user!='postgres': raise SystemExit('Wrong test target')
-print(u.urlunsplit(p))
+    try:
+        p=u.urlsplit(os.environ['FMV2_DB_URL'])
+        if p.scheme not in ('postgresql','postgres') or p.hostname!='127.0.0.1' or p.username!='postgres' or p.port!=5432 or p.path!='/postgres' or not p.password or p.fragment:
+            raise ValueError
+    except ValueError:
+        raise SystemExit('Invalid fixture database URL')
+    print(u.urlunsplit(p))
 PY
 )"
 work="$(mktemp -d "$RUNNER_TEMP/fmv2-backup.XXXXXXXX")"

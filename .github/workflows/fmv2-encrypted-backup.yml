@@ -58,7 +58,7 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/fmv2-cli" --no-audit --no-fund supabase@2.122.1
       - name: Export and encrypt in isolated runner
         env:
-          FMV2_DB_URL: ${{ secrets.FMV2_DB_URL }}
+          FMV2_DB_PASSWORD: ${{ secrets.FMV2_DB_PASSWORD }}
           FMV2_BACKUP_PASSPHRASE: ${{ secrets.FMV2_BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
