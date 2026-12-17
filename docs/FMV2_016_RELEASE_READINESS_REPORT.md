@@ -8,7 +8,7 @@
 - Commit 7b48000cd63b26d6d5233c952328800404a086a7 adds P02_ci_release_rehearsal.sh, P02_release_postflight.sql and P02_ci_concurrency.sh, integrated in isolated SQL CI.
 - First existing 12-block rollback contract, then assemble all current prototype modules, commit ONLY to loopback fmv2_ci with fixture marker, assert two active boxes/five exact seeded methods (seed checks), no financial movements, preserved fixture courses/enrollments/users, RLS and selected grants. This is not a hosted migration; fixture cleanup deliberately differs from production immutability/outbox behavior.
 - Independent PostgreSQL sessions exercise duplicate submission with same request ID, seal-first versus late writer, writer-first versus reconciliation. These test actual separate DB sessions, not browser mock state.
-- [SQL run 49995830926](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995830926) initially in progress; verify completed logs before claiming pass.
+- [SQL run 49995830926](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995830926) completed successfully, job 154110123667, 9/9 reported workflow steps. Logs verified 12 named rollback assertion blocks, committed clean-start postflight, and independent session concurrency 3/3. The sealed-request error was expected and checked by the test.
 ## Release gates
 1. Staging ACTIVE_HEALTHY, compare actual schema/column types/functions/grants/RLS/triggers/migration ledger with production; do not replay incomplete historical ledger.
 2. Verify current production backup (secure owner-controlled backup, restore evidence). No credentials or private records on GitHub.
