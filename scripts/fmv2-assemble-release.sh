@@ -8,6 +8,7 @@ d="$(cd "$(dirname "$0")/../docs/fmv2-drafts" && pwd)"
  echo "SET LOCAL statement_timeout='90s';"
  echo "SET LOCAL fmv2.release_reviewed='yes';"
  echo 'LOCK TABLE public.payments,public.expenses,public.cash_box_transfers,public.cash_boxes,public.telegram_notification_outbox,public.platform_audit_events,public.students,public.courses,public.enrollments,public.admins IN ACCESS EXCLUSIVE MODE;'
+ cat "$d/P05_reviewed_demo_scope.sql"
  echo 'CREATE TEMP TABLE fmv2_preseed_outbox ON COMMIT DROP AS SELECT event_id FROM public.telegram_notification_outbox;'
  echo 'CREATE TEMP TABLE fmv2_before_counts ON COMMIT DROP AS SELECT (SELECT count(*) FROM public.students) students,(SELECT count(*) FROM public.courses) courses,(SELECT count(*) FROM public.enrollments) enrollments,(SELECT count(*) FROM public.admins) admins,(SELECT count(*) FROM auth.users) users;'
  cat "$d/P03_staging_additive_install.sql"
