@@ -1,7 +1,8 @@
 # FMV2-023 — Searchable payment selection and active-course dashboard
 Date: 2026-12-17  
 Branch: `feature/fmv2-searchable-payment-dashboard`  
-HEAD: `0614799bb2304be992e6f57a988d0f7fe801773a`  
+Functional code commit: `0614799bb2304be992e6f57a988d0f7fe801773a`  
+Documentation commit: `3869cc30db0dac75e2673b7a345be34239f40a54`  
 Status: implementation and isolated QA complete; PR/merge/deployment pending.
 
 ## 1. Payment registration form
