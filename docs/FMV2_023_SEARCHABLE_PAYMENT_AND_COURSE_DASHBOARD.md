@@ -2,7 +2,8 @@
 Date: 2026-12-17  
 Branch: `feature/fmv2-searchable-payment-dashboard`  
 Functional code commit: `0614799bb2304be992e6f57a988d0f7fe801773a`  
-Documentation commit: `3869cc30db0dac75e2673b7a345be34239f40a54`  
+First documentation commit: `3869cc30db0dac75e2673b7a345be34239f40a54`  
+Current branch HEAD: `549eaffd0a9b073d029b1bf4ddd4abbb747902b5`  
 Status: implementation and isolated QA complete; PR/merge/deployment pending.
 
 ## 1. Payment registration form
