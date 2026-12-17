@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020F | Actual archive checks passed; restore retry and release rehearsal pending.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020G | Isolated bootstrap-role restore and release rehearsal running.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,12 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-020F
+## 7. Latest checkpoint — FMV2-020G
+- Prior restore failed roles.sql line 13 SQLSTATE 42501. Commit 68b965811f9c2f2b26b67af5bf25a3c8a1580d72 uses verified local supabase_admin superuser after network isolation; preserves entire archive, corrects stdin via docker exec -i, runs exact rollback-only release candidate and checks original baseline afterward.
+- [Run 50006454335](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50006454335), job 154145054837: download and CLI installation passed, restore/rehearsal not yet confirmed. FM-D53: local bootstrap privilege only; no skipped roles. [Report](docs/FMV2_020F_RESTORE_REPORT.md).
+- Cloudflare workflow on main pushes deploys preview branch, actual production hosting still needs verification. No main push, production migration, deletion or deploy. Next: verify run logs, backup retained privately, final migration review and coordinated release.
+
+### Previous checkpoint — FMV2-020F
 - Actual encrypted archive downloaded, decrypted and checksums verified; local disposable Supabase network isolation passed. First restore run 50005583877 failed SQL import, fix 4b98f79438d134cdbffd1dfaeaa3a555ef2f7fe3 and [retry 50005942009](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50005942009). Retry job 154143326095: completed, failure. PASS actual archive decryption and checksums; PASS local database network isolation; Actual archive restore failed; no production changes.; Restore diagnostic: roles 13 SQLSTATE 42501
 - Offline release candidate assembler scripts/fmv2-assemble-release.sh added in b8939c8d3aedc9fb8ccc375dec6861fd1ab075a2; review-only rollback, not production migration; actual baseline rehearsal pending. FM-D52 actual backup restore in isolated DB before release. [Report](docs/FMV2_020F_RESTORE_REPORT.md).
 - Production read-only inventory unchanged. No production writes or deployment. Next: resolve restore retry, retain backup privately before expiry, verify actual release rehearsal and hosted acceptance; then authorized coordinated cutover.
