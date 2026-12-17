@@ -209,3 +209,18 @@ export interface PaymentMethodOption {
   cash_box_id: string;
   cash_box_name: string;
 }
+
+export interface CourseOperationalStats {
+  course_id: string;
+  course_name: string;
+  student_count: number;
+}
+export interface CourseFinanceStats {
+  course_id: string;
+  course_name: string;
+  currency: Currency;
+  expected: number;
+  collected: number;
+  remaining: number;
+  overpaid: number;
+}

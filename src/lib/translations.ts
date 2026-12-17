@@ -3,6 +3,16 @@ import type { Locale } from '@/context/localeState';
 
 // Arabic product vocabulary: الدورة التدريبية، التسجيل، الدفعة، سند السداد، المصروف، الخزنة، مدير النظام، مالك المنصة، سجل التدقيق.
 const en: Record<string, string> = {
+  "مؤشرات كل دورة نشطة": "Active course overview",
+  "الأعداد والمبالغ تخص التسجيلات النشطة في كل دورة.": "Counts and amounts cover active enrollments in each course.",
+  "تعذر تحميل أعداد الطلاب.": "Could not load student counts.",
+  "تعذر تحميل مالية الدورات.": "Could not load course financials.",
+  "تعذر تحميل المؤشرات العامة.": "Could not load general metrics.",
+  "عدد الطلاب المسجلين": "Registered students",
+  "مالية الدورة": "Course finances",
+  "المحصل": "Collected",
+  "نسبة التحصيل": "Collection rate",
+  "مدفوعات زائدة": "Overpaid amounts",
   "اختر طريقة دفع متاحة.": "Choose an available payment method.",
   "اختر طريقة دفع متاحة وأدخل مبلغًا صحيحًا.": "Choose an available payment method and enter a valid amount.",
   "توجد دفعة غير مؤكدة. أعد نفس البيانات وحاول مرة أخرى، أو راجع سجل الدفعات قبل بدء طلب جديد.": "A payment is unconfirmed. Retry with identical details or review payment history before starting a new request.",
