@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020D | Production encrypted backup retry requested; verification pending.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020E | Production encrypted backup succeeded; restore and release pending.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,11 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-020D
+## 7. Latest checkpoint — FMV2-020E
+- Production encrypted backup run 50004979482 job 154140120390 completed success 7/7 steps. Logs verified roles/schema/data exports, encryption round-trip/checksums, temporary workspace cleanup. Artifact 17092867781, 48762 bytes, expires 2026-12-18 07:56:27 UTC. [Run](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50004979482).
+- Owner download/secure retention and actual restore verification remain open; prior fixture restore is separate. [Runbook](docs/FMV2_020B_ENCRYPTED_BACKUP_RUNBOOK.md). No production SQL mutation or deployment. Next verify restore, review and approve final production migration/cleanup and coordinated frontend cutover, hosted acceptance.
+
+### Previous checkpoint — FMV2-020D
 - Owner confirmed corrected secret and removal of obsolete URI secret. Regression fixture run 50004325686 passed. Request commit 50b7c969be3ab1ff2ba8d9d1ee074638c12b745e; [production run 50004979482](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50004979482), job 154140120390. CLI setup passed, export in progress at checkpoint.
 - Next verify production job logs and encrypted artifact, owner download into private storage, isolated restore evidence. [Runbook](docs/FMV2_020B_ENCRYPTED_BACKUP_RUNBOOK.md). No production modification or deployment, backup gate remains open until verified.
 
