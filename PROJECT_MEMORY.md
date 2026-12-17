@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-005 | P01 in progress; P02 management and seed drafts added.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-006 | P02 synthetic PostgreSQL 17 contract passed; live migration pending.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -54,8 +54,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 ## 4. Approved roadmap and phase ledger
 | Phase | Work and exit gate | Status |
 |---|---|---|
-| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — source and live catalog verified; backup/staging, fresh tests and hosting verification pending |
-| P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | DRAFT — schema, management and seed modules prepared; P01 and rehearsal gates pending |
+| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — source/live catalog verified; synthetic SQL CI available; backup/staging and fresh frontend checks pending |
+| P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | SYNTHETIC CONTRACT PASS — real-schema/cleanup/cutover gates pending |
 | P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | NOT STARTED |
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | NOT STARTED |
 | P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | NOT STARTED |
@@ -92,15 +92,15 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-005
-- 2026-12-17: P01 IN PROGRESS; P02 draft expanded; completed phases 0/7. Active branch feature/financial-management-v2. Main protected; PR #5 open. No new app deployment or hosted data/schema changes.
-- [P01 source baseline](docs/FMV2_P01_BASELINE.md), [live catalog](docs/FMV2_P01_LIVE_CATALOG.md), [P02 design and cleanup runbook](docs/FMV2_P02_DATABASE_DESIGN.md), [schema prototype](docs/fmv2-drafts/P02_schema_prototype.sql).
-- Added [management prototype](docs/fmv2-drafts/P02_management_prototype.sql) (525ceaf96144dedb60e318bc0c39f80b79ae59c0): rename/edit owner, archive/restore, dependency and nonzero-balance guards, owner-only method management, private audit draft. Existing creation RPC retained; hard delete not implemented.
-- Added [guarded seed and assertions](docs/fmv2-drafts/P02_seed_and_assertions.sql) (a50447526f0a4b59aba051456f9bc2c8270bccec): refuses nonempty finance baseline, creates two zero-balance boxes and five requested methods, checks mapping and grants; no cleanup executed or drafted as destructive SQL. Old boxes archived only after verified cleanup. Modules must be assembled inside schema prototype transaction before its ROLLBACK, only in isolated test environment with notifications mocked.
-- Read-only live inspection confirmed private.has_permission and private.is_platform_owner definitions. FM-D24 (proposed): use existing update/archive permissions for box operations and owner-only method management; configuration changes serialized via advisory transaction lock; preserve existing immutable ledger. FM-D25 (proposed): seed refuses nonempty finance baseline and validates mapping; no fictitious opening balances.
-- Known limitations: legacy payment/archive/create RPCs still need coordinated cutover and shared guards; expense/transfer lock behavior and void concurrency need verification, active box name uniqueness index pending, audit integration/retention pending, safe unused-only hard deletion pending or replace with archival policy. No claim that the draft is secure/production ready or compiled. Role/mutation/concurrency tests not run.
-- Rechecked local environment: Node 22.16.0 present; no psql/postgres/initdb/supabase executable, git remote DNS resolution failed. Existing staging inactive; no backup/restore verified. No local or hosted test execution. No production mutations.
-- Next: get usable isolated PostgreSQL/staging (no paid resources without authorization), assemble and test drafts, complete cutover guards, audited cleanup/rollback design and test fixture, run local application checks, then finalize migration. Do not apply drafts to TrainerPro.
+## 7. Latest checkpoint — FMV2-006
+- 2026-12-17: P01 IN PROGRESS, P02 synthetic PostgreSQL contract PASS, completed phases 0/7. Active branch feature/financial-management-v2; main unchanged; no hosted writes/deployment.
+- [P01 source baseline](docs/FMV2_P01_BASELINE.md), [live catalog](docs/FMV2_P01_LIVE_CATALOG.md), [P02 database design](docs/FMV2_P02_DATABASE_DESIGN.md), [schema prototype](docs/fmv2-drafts/P02_schema_prototype.sql), [management](docs/fmv2-drafts/P02_management_prototype.sql), [seed](docs/fmv2-drafts/P02_seed_and_assertions.sql).
+- New [synthetic fixture](docs/fmv2-drafts/P02_ci_fixture.sql), [assertions](docs/fmv2-drafts/P02_ci_assertions.sql), [branch-only CI workflow](.github/workflows/fmv2-contract.yml).
+- VERIFIED: [GitHub Actions run 49986755416](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49986755416), tested commit caa5492a3b9ea2afb964e85bc38321c94da60e96, job 154080541301 success, seven workflow steps passed. Logs confirmed owner, restricted-role, anon and persisted routing assertion blocks passed; rollback verified by independent query. [Test report](docs/FMV2_P02_CONTRACT_TEST_REPORT.md) commit 296ec51f65dff87c3694281d4d3244258fab3106.
+- Verified synthetic results: two boxes/five methods and exact mapping; 502 active enrollments without cap, EGP/USD separate; rename, method create/archive/restore, dependency guard; server routing, idempotent retry, overpayment rejection; selected permission checks and rollback.
+- FM-D26: use disposable PostgreSQL 17 GitHub Actions contract to overcome missing local postgres and DNS, no hosted credentials/deployment. This is synthetic, not an actual TrainerPro clone. No live schema/seed/cleanup changes. FM-D18 demo data policy remains.
+- Remaining: actual backup/restore or verified staging baseline; fresh frontend typecheck/lint/build/offline tests; legacy RPC cutover, finance locking, audit integration, archive/deletion semantics, scoped cleanup rehearsal, race tests, and actual catalog compatibility. No production readiness claim.
+- Next exact step: expand non-deploy CI for fresh frontend checks, review legacy and concurrency/cleanup contracts against verified live definitions and settle backup/staging before final migration. No hosted writes before tested final migration and approval.
 
 ## 8. Progress and decision log
 | Date | ID | Event |
@@ -117,6 +117,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-004 | Reviewed live function definitions and permission catalog; saved P02 SQL prototype and cleanup runbook; no hosted writes, no rehearsal; P01 open. |
 
 | 2026-12-17 | FMV2-005 | Added treasury/method management RPC draft and guarded two-box/five-method seed with assertions; checked live permission functions read-only. No tests executed or hosted changes. |
+
+| 2026-12-17 | FMV2-006 / FM-D26 | Created disposable PostgreSQL 17 CI workflow, synthetic fixture and assertions; verified run 49986755416 success and rollback in job logs. P01/P02 remain open; no hosted changes. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
