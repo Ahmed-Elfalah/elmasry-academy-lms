@@ -75,6 +75,9 @@ try{
   const secondCourseList=d.getByRole('listbox',{name:'Course name'});
   assert.equal(await secondCourseList.getByRole('option',{name:/CMA/}).count(),1);
   assert.equal(await secondCourseList.getByRole('option',{name:/System/}).count(),0);
+  await secondCourseList.getByRole('option',{name:/CMA/}).click();
+  assert.match(await course.innerText(),/CMA/);
+  await course.click();
   await d.getByRole('searchbox',{name:'Search course name...'}).fill('not-a-course');
   await d.getByText('No matching results.',{exact:true}).waitFor();
   await d.getByRole('searchbox',{name:'Search course name...'}).press('Escape');
