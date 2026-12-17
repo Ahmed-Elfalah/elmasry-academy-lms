@@ -19,3 +19,7 @@ Production request run 50004124855 failed in Python URI validation before databa
 
 ## FMV2-020D — Owner secret correction and retry
 - Owner confirmed raw password secret setup and removal of obsolete URI secret. Regression fixture run 50004325686 succeeded. Deliberate export request commit 50b7c969be3ab1ff2ba8d9d1ee074638c12b745e; [production run 50004979482](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50004979482), job 154140120390. At checkpoint CLI setup succeeded and export was in progress. No production write or deployment authorized by this export request. Do not claim a backup until artifact and job success are confirmed.
+
+## FMV2-020E — Production export succeeded
+- Production run 50004979482, job 154140120390, success 7/7 steps; logs verified roles/schema/data exports, encrypted archive round-trip, checksums and temporary workspace cleanup. Artifact trainerpro-encrypted-backup ID 17092867781, 48,762 bytes, expires 2026-12-18 07:56:27 UTC. https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50004979482
+- Owner must download and retain encrypted archive privately before expiry; actual archive restore on isolated compatible Supabase remains unverified. No production SQL mutation or deployment. Next: restore verification and release approval, guarded seed/cutover, real frontend acceptance.
