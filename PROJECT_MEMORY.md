@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-000 | Planning approved; implementation not started.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-001 | P01 in progress; live verification blocked.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -53,7 +53,7 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 ## 4. Approved roadmap and phase ledger
 | Phase | Work and exit gate | Status |
 |---|---|---|
-| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | NOT STARTED |
+| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — read-only source baseline recorded; live access and local tests pending |
 | P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | NOT STARTED |
 | P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | NOT STARTED |
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | NOT STARTED |
@@ -91,19 +91,23 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-000
-- 2026-12-17: plan approved by user; existing data is demo.
-- Implementation 0/7, P01 NOT STARTED. Source review + documentation only.
-- Default main protected; documentation branch docs/project-memory-fmv2. Feature branch feature/financial-management-v2 proposed, not created by this session.
-- No FMV2 app code changes, hosted SQL, live data mutations, test run or explicit deployment performed.
-- Unknown: live catalog, cash-box actual balances, current hosting, backup/restore, exact safe deletion and enrollment status policy.
-- Next action upon user request to execute: P01 foundation/baseline, then update memory with actual evidence.
+## 7. Latest checkpoint — FMV2-001
+- 2026-12-17: P01 started; completed phases 0/7, P01 IN PROGRESS.
+- Active branch: feature/financial-management-v2, created from documentation commit 41bf25905da3fc1139e007a4885fe756d527c395; protected main remains a3ffe4b4830c2718d212d7681e2a17c8fd43b51f.
+- [P01 baseline report](docs/FMV2_P01_BASELINE.md) (commit 5638bc50003e4e45c88df261b1e75e441eff6d4b) and [draft read-only schema inventory](supabase/verification/fmv2_baseline_readonly.sql) (8bbee8d6faea955f5de183cf4f5cc19f8491e02f).
+- Main push CI deploy-preview check success for pinned HEAD; no fresh local tests, no hosted SQL, no data mutations, no new deployment. Local git clone blocked by DNS; Supabase not connected.
+- PR #5 remains open: merging main triggers automatic Cloudflare preview deployment. No merge without appropriate authorization.
+- FM-D12 isolate development and do not trigger deployment inadvertently. FM-D13 avoid hosted reset/replay; inspect schema and scope demo cleanup first. FM-D14 source checkpoint is not DB backup; establish actual backup/staging before mutations.
+- Next exact step: obtain authorized Supabase access, confirm target, run reviewed read-only preflight and inventory migration ledger; establish backup/staging and run fresh local baseline tests before P01 completion.
+- No application code modifications. See P01 report for evidence and remaining exit gates.
 
 ## 8. Progress and decision log
 | Date | ID | Event |
 |---|---|---|
 | 2026-12-17 | FMV2-000 | Reviewed main source, approved seven-phase scope and demo data policy; P01 pending. |
 | 2026-12-17 | FMV2-DOC | Project memory and resume prompt prepared; main requires PR, documentation branch created. No app/DB modifications. |
+
+| 2026-12-17 | FMV2-001 | Created feature branch, verified main HEAD and CI, prepared read-only preflight and baseline report; P01 remains in progress due to live access and local DNS blockers. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
