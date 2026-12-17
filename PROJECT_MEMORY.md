@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-021 | TrainerPro release migration applied; frontend deployment pending.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-022 | Live database and existing Preview release verified; owner browser acceptance outstanding.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -54,13 +54,13 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 ## 4. Approved roadmap and phase ledger
 | Phase | Work and exit gate | Status |
 |---|---|---|
-| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — staging active; schema drift identified, backup pending |
-| P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | SYNTHETIC COMMITTED REHEARSAL PASS — payment request concurrency 3/3; real-schema and cleanup gates pending |
-| P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | IN PROGRESS — edit/archive/restore UI compiled; browser checks pending |
-| P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | IN PROGRESS — management UI implemented, CI passed; browser checks pending |
-| P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | IN PROGRESS — dynamic payment forms and history filter implemented; browser checks pending |
-| P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | IN PROGRESS — dynamic cards and permission-scoped aggregate RPC integration implemented; browser checks pending |
-| P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | IN PROGRESS — isolated browser 12/12, committed synthetic rehearsal and payment concurrency passed; real-schema and release gates pending |
+| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | COMPLETE — backup export, actual restore and isolated baseline verified |
+| P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | COMPLETE — approved migration 20261217093245 applied and postflight verified |
+| P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | DEPLOYED — isolated browser tests and live seed verified |
+| P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | DEPLOYED — five routes verified live; isolated management tests passed |
+| P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | DEPLOYED — isolated contract/browser tests passed; no live test payment |
+| P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | DEPLOYED — isolated dashboard tests passed; live RPC returns zero Active courses correctly |
+| P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | RELEASE VERIFIED — main merged and Preview deployed; owner authenticated browser smoke test outstanding |
 
 ### Technical guardrails
 - Stable method ID/name/cash_box_id/active state/audit fields and suitable unique constraints; choose exact SQL after real catalog inspection. Use safe SECURITY DEFINER search_path, explicit permission checks and narrow grants. No direct financial table writes from UI.
@@ -92,7 +92,17 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-021
+## 7. Latest checkpoint — FMV2-022
+- Owner-approved release merged through [PR #6](https://github.com/Ahmed77khaled/elmasry-academy-lms/pull/6), merge commit 26e831820244b19b9832e39284cf717abb332d50.
+- [Cloudflare deployment run 50021857428](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50021857428) succeeded: install, type-check, lint, notification tests, build and deploy. Existing active site: https://preview.elmasry-academy-lms.pages.dev/ ; immutable deployment: https://64afcca8.elmasry-academy-lms.pages.dev/. No new domain, Auth redirect or hosting configuration changed. Existing workflow intentionally deploys the Preview alias, not the production alias.
+- [Telegram outbox contract run 50021857593](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50021857593) passed including migration contract and concurrent claims. Actual restore/rehearsal run 50017781556 passed 7/7.
+- Live read-only owner-role RPC acceptance passed: five payment options, five management methods; zero active courses and zero operational/finance dashboard rows as expected. Existing courses are one Upcoming and one Closed, deliberately unchanged. Eleven new FMV2 endpoints verified authenticated EXECUTE and no anon EXECUTE. First dashboard assertion incorrectly expected nonempty results; corrected to actual Active count.
+- Fresh live read-only postflight on 2026-12-17: 2 active boxes, 5 active methods, 0 payments/expenses/transfers, 5 students, 2 courses, 5 enrollments, 3 admins, no pending outbox, dispatcher active. No changes in this follow-up.
+- Security advisor warnings remain (anonymous academy logo function, leaked-password protection disabled, authenticated SECURITY DEFINER RPCs); not evidence by themselves of an authorization bypass. No unrelated security settings changed.
+- FM-D57: scoped database + existing Preview release verified. Owner authenticated browser smoke test remains. Browser connector cannot access this mobile session; no actual browser sign-in or live test payment performed. Never request password or create test transactions in production without approval. Existing course cards appear when a course is Active.
+- Encrypted ZIP delivered in prior chat, retain privately with passphrase stored separately. Do not rerun applied migration. Documentation-only follow-up through protected-main PR. No functional code changes.
+
+### Previous checkpoint — FMV2-021
 - Owner explicitly approved live cleanup and coordinated deployment. Verified encrypted backup artifact 17092867781 and downloaded ciphertext ZIP; digest matched GitHub SHA256. Owner can retain privately; no plaintext or secret exposed.
 - Hosting/build preflight [50021229797](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50021229797) success 12/12 workflow steps; existing TrainerPro URL, actual build, typecheck/lint/Telegram tests, Cloudflare project and existing Preview endpoint verified. Cloudflare production branch main, no custom domains; existing delivery workflow deploys preview, not the production alias.
 - Release commit 934d215a92612d6f0c4d99e113d40813f392df25 assembled exact passed rehearsal modules, replacing final rollback with commit. Paused existing Telegram cron job 1; verified 0 running jobs and 0 pending outbox. Applied production migration version 20261217093245 fmv2_financial_management_v2_release, success. Exact applied SQL saved in supabase/migrations/20261217093245_fmv2_financial_management_v2_release.sql. No legacy migrations replayed.
