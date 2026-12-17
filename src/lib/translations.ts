@@ -22,7 +22,6 @@ const en: Record<string, string> = {
   "توزيع الطلاب والتحصيل حسب الكورس النشط": "Students and collection by active course",
   "كل كورس نشط يعرض عدد طلابه وإجمالي الرسوم والمدفوع والمتبقي على تسجيلاته النشطة.": "Each active course shows its students, total fees, paid amount, and remaining balance across active enrollments.",
   "إجمالي طلاب الأكاديمية": "Total academy students",
-  "اسم الكورس": "Course name",
   "-- اختر اسم الطالب --": "-- Choose a student --",
   "-- اختر اسم الكورس --": "-- Choose a course --",
   "اختر الطالب أولاً": "Choose a student first",

@@ -49,6 +49,7 @@ export function SearchableSelect({
       }
     };
     document.addEventListener('mousedown', closeOutside);
+    setQuery('');
     searchRef.current?.focus();
     return () => document.removeEventListener('mousedown', closeOutside);
   }, [open]);
@@ -108,6 +109,7 @@ export function SearchableSelect({
           aria-label={label}
           aria-haspopup="listbox"
           aria-expanded={open}
+          aria-required={required}
           aria-controls={open ? listId : undefined}
           disabled={disabled}
           onClick={() => setOpen(current => !current)}

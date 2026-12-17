@@ -29,6 +29,9 @@ try{
   assert.match(await c.innerText(),/502/);assert.match(await c.innerText(),/50,100 EGP/);
   assert.match(await c.innerText(),/150 USD/);assert.match(await c.innerText(),/25%/);
   assert.equal(await p.locator('article').count(),3);
+  assert.match(await c.innerText(),/Total amount/);
+  assert.match(await c.innerText(),/Paid/);
+  assert.match(await c.innerText(),/Remaining/);
   assert.equal((await rpcCalls(p,'rbac_list_enrollments_v2')).length,0);
  });
  await scenario('dashboard-operational','view=dashboard&role=operational',async p=>{

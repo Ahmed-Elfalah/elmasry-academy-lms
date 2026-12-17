@@ -106,7 +106,6 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
 
   const handleStudentChange = (newStudentId: string) => {
     setSelectedStudentId(newStudentId);
-    setCourseSearch('');
     if (!newStudentId) {
       setSelectedEnrollment('');
       return;
