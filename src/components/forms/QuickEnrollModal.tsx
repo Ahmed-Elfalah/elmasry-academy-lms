@@ -1,14 +1,17 @@
 import { translate } from '@/lib/translations';
 import { translateTemplate } from '@/lib/translations';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Modal } from '@/components/ui/Modal';
 import { Input, Select, FormActions } from '@/components/ui/Form';
 import { Alert } from '@/components/ui/Alert';
 import { formatCurrency } from '@/lib/format';
 import { UserPlus, UserCheck, CreditCard } from 'lucide-react';
-import type { Course, Student, CashBoxBalance, Currency } from '@/types/database';
+import type { Course, Student, PaymentMethodOption, Currency } from '@/types/database';
 import { useAuth } from '@/context/useAuth';
+import { PaymentRecoveryDialog, recoveryGate } from '@/components/PaymentRecoveryDialog';
+import { newPaymentRequest, submitPayment, validPaymentAmount } from '@/lib/fmv2Payments';
+import type { PendingPayment } from '@/lib/fmv2Payments';
 import { COUNTRIES, getGovernoratesForCountry } from '@/lib/geoData';
 
 interface QuickEnrollModalProps {
@@ -33,7 +36,10 @@ export function QuickEnrollModal({
   const canManageEmail = permissions.includes('students.email.update');
   const [courses, setCourses] = useState<Course[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
-  const [cashBoxes, setCashBoxes] = useState<CashBoxBalance[]>([]);
+  const [methods, setMethods] = useState<PaymentMethodOption[]>([]);
+  const [recoverToken,setRecoverToken] = useState<string|null>(null);
+  const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
+  const busy = useRef(false);
   const [courseSearch, setCourseSearch] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
 
@@ -62,8 +68,7 @@ export function QuickEnrollModal({
   // Immediate Initial Payment (Optional)
   const [withPayment, setWithPayment] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState('');
-  const [paymentBoxId, setPaymentBoxId] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('Cash');
+  const [paymentMethod, setPaymentMethod] = useState('');
   const [receiptRef, setReceiptRef] = useState('');
 
   const [saving, setSaving] = useState(false);
@@ -80,6 +85,10 @@ export function QuickEnrollModal({
       setCourseSearch('');
       setStudentSearch('');
       setWithPayment(false);
+      setPaymentMethod('');
+      setMethods([]);
+      setPendingPayment(null);
+      setRecoverToken(canRecordPayment ? recoveryGate() : null);
       setPaymentAmount('');
       setReceiptRef('');
       setNewCountry('مصر');
@@ -93,20 +102,19 @@ export function QuickEnrollModal({
       Promise.all([
         supabase.rpc('rbac_list_courses_v2', { p_limit: 500, p_offset: 0 }),
         supabase.rpc('rbac_list_students_v2', { p_search: null, p_limit: 500, p_offset: 0 }),
-        canRecordPayment ? supabase.rpc('rbac_list_cash_boxes_v2') : Promise.resolve({ data: [], error: null }),
+        canRecordPayment ? supabase.rpc('rbac_fmv2_payment_options') : Promise.resolve({ data: [], error: null }),
       ]).then(([coursesRes, studentsRes, boxesRes]) => {
         const openCourses = ((coursesRes.data ?? []) as Course[]).filter((course) => course.availability_status !== 'Closed');
         setCourses(openCourses as Course[]);
         setStudents((studentsRes.data ?? []) as Student[]);
-        const boxes = (boxesRes.data ?? []) as CashBoxBalance[];
-        setCashBoxes(boxes);
-        if (boxes.length > 0) setPaymentBoxId(boxes[0].cash_box_id);
+        setMethods((boxesRes.data ?? []) as PaymentMethodOption[]);
+        if (coursesRes.error || studentsRes.error || boxesRes.error) setError(coursesRes.error?.message || studentsRes.error?.message || boxesRes.error?.message || translate('تعذر تحميل طرق الدفع.'));
 
         if (preselectedCourseId) {
           const c = openCourses.find((x) => x.course_id === preselectedCourseId);
           if (c) setAgreedCost(c.default_cost == null ? '' : String(c.default_cost));
         }
-      });
+      }).catch(() => setError(translate('تعذر تحميل طرق الدفع.')));
     }
   }, [open, preselectedCourseId, preselectedStudentId, canRecordPayment]);
 
@@ -126,11 +134,17 @@ export function QuickEnrollModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy.current || pendingPayment) return;
+    if (withPayment) {const unresolved=recoveryGate();if(unresolved){setRecoverToken(unresolved);return;}}
+    if (withPayment && (!canRecordPayment || !validPaymentAmount(paymentAmount) || !methods.some(m => m.payment_method_id === paymentMethod))) {
+      setError(translate('اختر طريقة دفع متاحة وأدخل مبلغًا صحيحًا.')); return;
+    }
     if (!courseId) {
       setError(translate("يرجى اختيار الكورس"));
       return;
     }
 
+    busy.current = true;
     setSaving(true);
     setError(null);
 
@@ -168,6 +182,10 @@ export function QuickEnrollModal({
           return;
         }
         finalStudentId = newStudent;
+        // Preserve acknowledged student creation if enrollment fails.
+        setStudentId(newStudent);
+        setStudentMode('existing');
+        setStudents(prev => [...prev, { student_id: newStudent, name: newName.trim() } as Student]);
       } else {
         if (!finalStudentId) {
           setError(translate("يرجى اختيار الطالب المسجل"));
@@ -192,29 +210,30 @@ export function QuickEnrollModal({
       }
       const enrollment = Array.isArray(enrData) ? enrData[0] : enrData;
 
-      // 3. If immediate payment was checked, record initial payment
-      const pAmt = parseFloat(paymentAmount) || 0;
-      if (withPayment && canRecordPayment && pAmt > 0 && enrollment?.enrollment_id && paymentBoxId) {
-        const { error: payErr } = await supabase.rpc('rbac_record_payment_v2', {
-          p_enrollment_id: enrollment.enrollment_id,
-          p_cash_box_id: paymentBoxId,
-          p_amount: pAmt,
-          p_payment_date: new Date().toISOString().split('T')[0],
-          p_method: paymentMethod,
-          p_receipt_ref: receiptRef.trim() || null,
-          p_notes: translate("دفعة تسجيل أولى فورية"),
-        });
-        if (payErr) {
-          console.warn('Enrollment succeeded but initial payment failed:', payErr.message);
+      // Enrollment committed. Never retry student/enrollment creation for a failed initial payment.
+      if (withPayment && canRecordPayment) {
+        if (!enrollment?.enrollment_id) {
+          setError(translate('تم التسجيل لكن لم يتم تأكيد رقم الاشتراك. راجع الاشتراكات قبل إعادة المحاولة.'));
+          onSaved();
+          onClose();
+          return;
         }
+        const request = newPaymentRequest({
+          p_enrollment_id: enrollment.enrollment_id, p_payment_method_id: paymentMethod,
+          p_amount: Number(paymentAmount), p_payment_date: new Date().toISOString().split('T')[0],
+          p_receipt_ref: receiptRef.trim() || null, p_notes: translate('دفعة تسجيل أولى فورية'),
+        });
+        setPendingPayment(request);
+        await submitPayment(request);
+        setPendingPayment(null);
       }
-
       onSaved();
       onClose();
     } catch (err) {
       const msg = err instanceof Error ? err.message : typeof err === 'string' ? err : null;
       setError(msg || translate("حدث خطأ أثناء التسجيل"));
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   };
@@ -223,10 +242,35 @@ export function QuickEnrollModal({
   const filteredCourses = courses.filter((course) => course.course_name.toLocaleLowerCase().includes(courseSearch.trim().toLocaleLowerCase()));
   const filteredStudents = students.filter((student) => student.name.toLocaleLowerCase().includes(studentSearch.trim().toLocaleLowerCase()));
 
+  const retryPayment = async () => {
+    if (!pendingPayment || busy.current) return;
+    busy.current = true; setSaving(true); setError(null);
+    try { await submitPayment(pendingPayment); setPendingPayment(null); onSaved(); onClose(); }
+    catch (err) { setError(err instanceof Error ? err.message : translate('تعذر حفظ طريقة الدفع.')); }
+    finally { busy.current = false; setSaving(false); }
+  };
+  const finishLater = () => {
+    if (!busy.current && window.confirm(translate('توجد دفعة غير مؤكدة. راجع سجل الدفعات قبل تسجيلها من جديد. هل تريد الإغلاق؟'))) {
+      onSaved(); onClose();
+    }
+  };
+  if (open && recoverToken) return <PaymentRecoveryDialog token={recoverToken} onClose={onClose} onResolved={()=>{setRecoverToken(null);onSaved();onClose();}}/>;
+  if (pendingPayment) return (
+    <Modal open={open} onClose={finishLater} title={translate('تم تسجيل الاشتراك، والدفعة غير مؤكدة')}>
+      <div className="space-y-4">
+        <Alert variant="warning">{translate('تم حفظ الاشتراك. أعد محاولة الدفعة نفسها فقط، أو راجع سجل الدفعات قبل التحصيل مرة أخرى.')}</Alert>
+        {error && <Alert variant="error">{error}</Alert>}
+        <FormActions>
+          <button type="button" onClick={finishLater} disabled={saving} className="btn-secondary">{translate('إنهاء ومراجعة السجل')}</button>
+          <button type="button" onClick={retryPayment} disabled={saving} className="btn-primary">{translate('إعادة محاولة الدفعة')}</button>
+        </FormActions>
+      </div>
+    </Modal>
+  );
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={() => { if (!busy.current) onClose(); }}
       title={translate("تسجيل طالب في الكورس")}
       subtitle={selectedCourse ? translateTemplate('إضافة طالب إلى «{course}»', { course: selectedCourse.course_name }) : translate("اختر الكورس والطالب")}
       size="lg"
@@ -234,6 +278,7 @@ export function QuickEnrollModal({
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <Alert variant="error">{error}</Alert>}
 
+        <fieldset disabled={saving} className="space-y-4">
         {/* Course selection */}
         {!preselectedCourseId && (
           <div className="space-y-2">
@@ -427,7 +472,7 @@ export function QuickEnrollModal({
           {withPayment && (
             <div className="pt-2 border-t border-obsidian-500/20 grid grid-cols-2 gap-3 animate-fade-in">
               <Input
-                label={translate("مبلغ الدفعة الأولى (ج.م)")}
+                label={translateTemplate("مبلغ الدفعة الأولى ({currency})", {currency})}
                 type="number"
                 step="0.01"
                 min="0.01"
@@ -436,26 +481,13 @@ export function QuickEnrollModal({
                 onChange={(e) => { const v = e.target.value; if (!v.startsWith("-")) setPaymentAmount(v); }}
                 required={withPayment}
               />
-              <Select
-                label={translate("الخزنة المستلمة")}
-                value={paymentBoxId}
-                onChange={(e) => setPaymentBoxId(e.target.value)}
-                options={cashBoxes.map((b) => ({
-                  value: b.cash_box_id,
-                  label: `${b.name} (${formatCurrency(currency === 'USD' ? (b.current_balance_usd ?? 0) : b.current_balance, currency)})`,
-                }))}
-                required={withPayment}
-              />
+              <Input label={translate("الخزنة المستلمة")} value={methods.find(m => m.payment_method_id === paymentMethod)?.cash_box_name ?? "—"} readOnly />
               <Select
                 label={translate("طريقة الدفع")}
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                options={[
-                  { value: 'Cash', label: translate("كاش") },
-                  { value: 'Vodafone Cash', label: translate("فودافون كاش") },
-                  { value: 'InstaPay', label: translate("إنستاباي") },
-                  { value: 'Bank Transfer', label: translate("تحويل بنكي") },
-                ]}
+                options={[{value:"",label:translate("اختر طريقة دفع متاحة.")}, ...methods.map(m => ({value:m.payment_method_id,label:m.method_name}))]}
+                required={withPayment}
               />
               <Input
                 label={translate("رقم الإيصال / المرجع (اختياري)")}
@@ -468,8 +500,9 @@ export function QuickEnrollModal({
         </div>
         </>}
 
+        </fieldset>
         <FormActions>
-          <button type="button" onClick={onClose} className="btn-secondary">
+          <button type="button" onClick={onClose} disabled={saving} className="btn-secondary">
             {translate("إلغاء")}</button>
           <button type="submit" disabled={saving} className="btn-primary">
             {saving ? translate("جاري التسجيل...") : translate("تأكيد تسجيل الطالب بالكورس")}

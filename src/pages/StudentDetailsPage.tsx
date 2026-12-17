@@ -499,7 +499,7 @@ export function StudentDetailsPage({ studentId }: { studentId: string }) {
 
                           {/* 5. طريقة الدفع */}
                           <td className="px-4 py-3 hidden sm:table-cell">
-                            <Badge variant="blue">{translate(METHOD_LABELS[p.method] ?? p.method)}</Badge>
+                            <Badge variant="blue">{METHOD_LABELS[p.method] ? translate(METHOD_LABELS[p.method]) : (p.method ?? '—')}</Badge>
                           </td>
 
                           {/* 6. رقم الإيصال */}

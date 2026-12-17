@@ -1,0 +1,36 @@
+name: FMV2 isolated backup restore
+on:
+  push:
+    branches: ['feature/financial-management-v2']
+    paths: ['.github/workflows/fmv2-isolated-restore.yml', 'scripts/fmv2-isolated-restore.sh']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fmv2-isolated-restore
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: fmv2-backup
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Download existing encrypted backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/fmv2-restore-input"
+          gh run download 50004979482 --name trainerpro-encrypted-backup --dir "$RUNNER_TEMP/fmv2-restore-input"
+      - name: Install fixed CLI
+        run: npm install --prefix "$RUNNER_TEMP/fmv2-cli" --no-audit --no-fund supabase@2.122.1
+      - name: Restore actual archive into disposable local database
+        env:
+          FMV2_BACKUP_PASSPHRASE: ${{ secrets.FMV2_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/fmv2-cli/node_modules/.bin:$PATH"
+          bash scripts/fmv2-isolated-restore.sh

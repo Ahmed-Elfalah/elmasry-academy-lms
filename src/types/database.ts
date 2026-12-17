@@ -193,3 +193,34 @@ export interface PaymentTableRow extends Payment {
   };
   cash_box?: { name: string };
 }
+
+export interface PaymentMethodConfig {
+  payment_method_id: string;
+  name: string;
+  cash_box_id: string;
+  cash_box_name: string;
+  is_active: boolean;
+  box_active: boolean;
+}
+
+export interface PaymentMethodOption {
+  payment_method_id: string;
+  method_name: string;
+  cash_box_id: string;
+  cash_box_name: string;
+}
+
+export interface CourseOperationalStats {
+  course_id: string;
+  course_name: string;
+  student_count: number;
+}
+export interface CourseFinanceStats {
+  course_id: string;
+  course_name: string;
+  currency: Currency;
+  expected: number;
+  collected: number;
+  remaining: number;
+  overpaid: number;
+}

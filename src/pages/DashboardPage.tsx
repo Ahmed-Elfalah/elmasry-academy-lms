@@ -1,6 +1,6 @@
 import { translate } from '@/lib/translations';
 import { useState, useMemo } from 'react';
-import { Users, BookOpen, TrendingUp, RefreshCw, Printer, Wallet, ArrowDownLeft, ArrowUpRight, ArrowRightLeft } from 'lucide-react';
+import { Users, BookOpen, RefreshCw, Printer, Wallet, ArrowDownLeft, ArrowUpRight, ArrowRightLeft } from 'lucide-react';
 import { useQuery } from '@/lib/useQuery';
 import { supabase } from '@/lib/supabase';
 import { formatCurrency, formatEGP, formatNumber, formatDate, formatBalance } from '@/lib/format';
@@ -8,7 +8,9 @@ import { Badge } from '@/components/ui/Badge';
 import { PageLoader, EmptyState } from '@/components/ui/Feedback';
 import { PaginationControls } from '@/components/ui/PaginationControls';
 import { ReceiptModal } from '@/components/modals/ReceiptModal';
-import type { DashboardMetrics, Course, EnrollmentBalance, CashBoxBalance } from '@/types/database';
+import type { DashboardMetrics, CourseOperationalStats, CourseFinanceStats, CashBoxBalance } from '@/types/database';
+import { CourseDashboardCards } from '@/components/CourseDashboardCards';
+import { Alert } from '@/components/ui/Alert';
 import { useAuth } from '@/context/useAuth';
 
 export interface DashboardTransaction {
@@ -82,39 +84,30 @@ export function DashboardPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  // 1. General Operational & Finance Dashboard Metrics
-  const { data: metrics, loading: metricsLoading, refetch: refetchMetrics } = useQuery<DashboardMetrics>(async () => {
-    const [operationalResult, financeResult, financeUsdResult] = await Promise.all([
-      canReadOperational
-        ? supabase.rpc('rbac_operational_dashboard_metrics')
-        : Promise.resolve({ data: [], error: null }),
-      canReadFinance ? supabase.rpc('rbac_finance_dashboard_metrics') : Promise.resolve({ data: [], error: null }),
-      canReadFinance ? supabase.rpc('rbac_finance_dashboard_usd_v2') : Promise.resolve({ data: [], error: null }),
-    ]);
-    const error = operationalResult.error ?? financeResult.error ?? financeUsdResult.error;
-    if (error) return { data: null, error: error.message };
-    return { data: { ...(operationalResult.data?.[0] ?? {}), ...(financeResult.data?.[0] ?? {}), ...(financeUsdResult.data?.[0] ?? {}) } as DashboardMetrics, error: null };
-  }, [canReadFinance, canReadOperational]);
+  // Separate operational and finance queries; a denied/failed query must never render fabricated zeroes.
+  const { data: metrics, loading: metricsLoading, error: metricsError, refetch: refetchMetrics } = useQuery<DashboardMetrics>(async () => {
+    if (!canReadOperational) return { data: null, error: null };
+    try {
+      const { data, error } = await supabase.rpc('rbac_operational_dashboard_metrics');
+      return { data: error ? null : (data?.[0] ?? null) as DashboardMetrics | null, error: error?.message ?? null };
+    } catch { return { data: null, error: translate('تعذر تحميل المؤشرات العامة.') }; }
+  }, [canReadOperational]);
 
-  // 2. Active Courses and Enrollments breakdown
-  const { data: coursesData, loading: coursesLoading, refetch: refetchCourses } = useQuery<{
-    courses: Course[];
-    enrollments: EnrollmentBalance[];
-  }>(async () => {
-    const [coursesRes, enrollmentsRes] = await Promise.allSettled([
-      supabase.rpc('rbac_list_courses_v2', { p_limit: 500, p_offset: 0 }),
-      supabase.rpc('rbac_list_enrollments_v2', { p_search: null, p_limit: 500, p_offset: 0 }),
-    ]);
+  const { data: courseOperational, loading: courseOperationalLoading, error: courseOperationalError, refetch: refetchCourseOperational } = useQuery<CourseOperationalStats[]>(async () => {
+    if (!canReadOperational) return { data: null, error: null };
+    try {
+      const { data, error } = await supabase.rpc('rbac_fmv2_dashboard_operational');
+      return { data: error ? null : (data ?? []) as CourseOperationalStats[], error: error?.message ?? null };
+    } catch { return { data: null, error: translate('تعذر تحميل أعداد الطلاب.') }; }
+  }, [canReadOperational]);
 
-    const courses = coursesRes.status === 'fulfilled' && !coursesRes.value.error && Array.isArray(coursesRes.value.data)
-      ? (coursesRes.value.data as Course[])
-      : [];
-    const enrollments = enrollmentsRes.status === 'fulfilled' && !enrollmentsRes.value.error && Array.isArray(enrollmentsRes.value.data)
-      ? (enrollmentsRes.value.data as EnrollmentBalance[])
-      : [];
-
-    return { data: { courses, enrollments }, error: null };
-  });
+  const { data: courseFinance, loading: courseFinanceLoading, error: courseFinanceError, refetch: refetchCourseFinance } = useQuery<CourseFinanceStats[]>(async () => {
+    if (!canReadFinance) return { data: null, error: null };
+    try {
+      const { data, error } = await supabase.rpc('rbac_fmv2_dashboard_finance');
+      return { data: error ? null : (data ?? []) as CourseFinanceStats[], error: error?.message ?? null };
+    } catch { return { data: null, error: translate('تعذر تحميل مالية الدورات.') }; }
+  }, [canReadFinance]);
 
   // 3. Cash Boxes Balances
   const { data: cashBoxes, loading: boxesLoading, refetch: refetchBoxes } = useQuery<CashBoxBalance[]>(async () => {
@@ -220,72 +213,6 @@ export function DashboardPage() {
     return { data: items, error: null };
   }, [canReadFinance]);
 
-  // Computed: Active Courses
-  const activeCourses = useMemo(() => {
-    return coursesData?.courses?.filter((c) => c.availability_status === 'Active') ?? [];
-  }, [coursesData]);
-
-  // Computed: Students and Financials per Active Course (kept per currency)
-  const courseStudentStats = useMemo(() => {
-    const activeEnrolls = coursesData?.enrollments?.filter((e) => e.enrollment_status === 'Active') ?? [];
-    return activeCourses.map((course) => {
-      const courseEnrolls = activeEnrolls.filter((e) => e.course_id === course.course_id);
-      let expectedEgp = 0;
-      let expectedUsd = 0;
-      let paidEgp = 0;
-      let paidUsd = 0;
-      let remainingEgp = 0;
-      let remainingUsd = 0;
-
-      for (const enrollment of courseEnrolls) {
-        const isUsd = enrollment.agreed_currency === 'USD';
-        const agreed = Number(enrollment.agreed_cost) || 0;
-        const paid = Number(enrollment.total_paid) || 0;
-        const remaining = Math.max(0, Number(enrollment.remaining_balance) || 0);
-        if (isUsd) {
-          expectedUsd += agreed;
-          paidUsd += paid;
-          remainingUsd += remaining;
-        } else {
-          expectedEgp += agreed;
-          paidEgp += paid;
-          remainingEgp += remaining;
-        }
-      }
-
-      return {
-        course_id: course.course_id,
-        course_name: course.course_name,
-        student_count: courseEnrolls.length,
-        expectedEgp,
-        expectedUsd,
-        paidEgp,
-        paidUsd,
-        remainingEgp,
-        remainingUsd,
-      };
-    });
-  }, [activeCourses, coursesData]);
-
-  // Computed: Total Financials Across All Active Courses (never mixes currencies)
-  const activeCoursesFinancials = useMemo(() => {
-    let expectedEgp = 0;
-    let expectedUsd = 0;
-    let paidEgp = 0;
-    let paidUsd = 0;
-    let remainingEgp = 0;
-    let remainingUsd = 0;
-    for (const stat of courseStudentStats) {
-      expectedEgp += stat.expectedEgp;
-      expectedUsd += stat.expectedUsd;
-      paidEgp += stat.paidEgp;
-      paidUsd += stat.paidUsd;
-      remainingEgp += stat.remainingEgp;
-      remainingUsd += stat.remainingUsd;
-    }
-    return { expectedEgp, expectedUsd, paidEgp, paidUsd, remainingEgp, remainingUsd };
-  }, [courseStudentStats]);
-
   // Computed: Active Cash Boxes
   const activeBoxes = useMemo(() => {
     return cashBoxes?.filter((b) => b.is_active) ?? [];
@@ -300,13 +227,13 @@ export function DashboardPage() {
 
   const handleRefresh = () => {
     refetchMetrics();
-    refetchCourses();
+    refetchCourseOperational();
+    refetchCourseFinance();
     refetchBoxes();
     refetchTransactions();
   };
 
-  const m = metrics;
-  const isRefreshing = metricsLoading || coursesLoading || boxesLoading || transactionsLoading;
+  const isRefreshing = metricsLoading || courseOperationalLoading || courseFinanceLoading || boxesLoading || transactionsLoading;
 
   return (
     <div className="space-y-6">
@@ -330,138 +257,29 @@ export function DashboardPage() {
         </button>
       </div>
 
-      {/* KPI Cards: Active Courses, Decomposed Students, and Active Course Financials */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* 1. إجمالي الطلاب مقسم حسب الكورسات النشطة */}
-        <div className="card-surface p-4 lg:p-5 bg-gradient-to-b from-emerald-brand/15 to-transparent relative overflow-hidden hover:border-obsidian-400/50 transition-all flex flex-col justify-between">
-          <div>
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <p className="text-obsidian-200 text-xs lg:text-sm font-medium">{translate("إجمالي الطلاب")}</p>
-              <div className="w-9 h-9 rounded-lg bg-obsidian-700/60 flex items-center justify-center shrink-0 text-emerald-light">
-                <Users size={18} />
+      {/* General unique student and course metrics; not the sum of course registrations. */}
+      {canReadOperational && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {metricsError ? <Alert variant="error">{translate('تعذر تحميل المؤشرات العامة.')} <button type="button" className="btn-secondary ms-2" onClick={refetchMetrics}>{translate('إعادة المحاولة')}</button></Alert> : [
+            { label: 'إجمالي الطلاب', value: metrics?.total_students, icon: Users, color: 'text-emerald-light' },
+            { label: 'الدورات النشطة', value: metrics?.active_courses, icon: BookOpen, color: 'text-azure-brand' },
+          ].map(item => (
+            <div key={item.label} className="card-surface p-4 lg:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-obsidian-200 text-sm font-medium">{translate(item.label)}</p>
+                <item.icon size={21} className={item.color}/>
               </div>
+              <p className={'font-num font-bold text-3xl mt-3 ' + item.color}>{metricsLoading || item.value == null ? '—' : formatNumber(Number(item.value))}</p>
             </div>
-            <p className="font-num font-bold text-2xl lg:text-3xl text-emerald-light">
-              {formatNumber(m?.total_students ?? 0)} <span className="text-sm font-normal text-obsidian-300">{translate("طالب")}</span>
-            </p>
-          </div>
-
-          <div className="mt-3 pt-3 border-t border-obsidian-500/25">
-            <p className="text-obsidian-400 text-xs mb-2 font-medium">{translate("توزيع الطلاب على الكورسات النشطة:")}</p>
-            {courseStudentStats.length === 0 ? (
-              <p className="text-obsidian-400 text-xs">{translate("لا توجد كورسات نشطة حالياً")}</p>
-            ) : (
-              <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                {courseStudentStats.map((cs) => (
-                  <div key={cs.course_id} className="flex items-center justify-between text-xs py-1 px-2 rounded-lg bg-obsidian-700/40">
-                    <span className="text-obsidian-200 truncate font-medium">{cs.course_name}</span>
-                    <span className="font-num font-bold text-emerald-light shrink-0 mr-2">
-                      {cs.student_count} {translate("طالب")}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          ))}
         </div>
+      )}
 
-        {/* 2. الدورات النشطة */}
-        <div className="card-surface p-4 lg:p-5 bg-gradient-to-b from-azure-brand/15 to-transparent relative overflow-hidden hover:border-obsidian-400/50 transition-all flex flex-col justify-between">
-          <div>
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <p className="text-obsidian-200 text-xs lg:text-sm font-medium">{translate("الدورات النشطة")}</p>
-              <div className="w-9 h-9 rounded-lg bg-obsidian-700/60 flex items-center justify-center shrink-0 text-azure-brand">
-                <BookOpen size={18} />
-              </div>
-            </div>
-            <p className="font-num font-bold text-2xl lg:text-3xl text-azure-brand">
-              {formatNumber(activeCourses.length || m?.active_courses || 0)} <span className="text-sm font-normal text-obsidian-300">{translate("دورة")}</span>
-            </p>
-            <p className="text-obsidian-300 text-xs mt-2">{translate("الدورات التدريبية المتاحة والمفتوحة للدراسة حالياً")}</p>
-          </div>
-
-          {activeCourses.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-obsidian-500/25">
-              <div className="flex flex-wrap gap-1.5">
-                {activeCourses.map((c) => (
-                  <span key={c.course_id} className="bg-obsidian-700/70 text-obsidian-200 border border-obsidian-500/30 text-[11px] px-2 py-0.5 rounded-md truncate max-w-[180px]">
-                    {c.course_name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* 3. المبلغ المحصل على مدار الكورس النشط (المبلغ الإجمالي – المدفوع – المتبقي) */}
-        {canReadFinance && (
-          <div className="card-surface p-4 lg:p-5 bg-gradient-to-b from-amber-500/15 to-transparent relative overflow-hidden hover:border-obsidian-400/50 transition-all flex flex-col justify-between">
-            <div>
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <div>
-                  <p className="text-obsidian-200 text-xs lg:text-sm font-medium">{translate("المبالغ المحصلة للكورسات النشطة")}</p>
-                  <p className="text-obsidian-400 text-[11px] mt-0.5">{translate("على مدار الدورات التدريبية الحالية")}</p>
-                </div>
-                <div className="w-9 h-9 rounded-lg bg-obsidian-700/60 flex items-center justify-center shrink-0 text-amber-400">
-                  <TrendingUp size={18} />
-                </div>
-              </div>
-
-              {/* Grid 3 metrics: الإجمالي – المدفوع – المتبقي */}
-              <div className="grid grid-cols-3 gap-2 mt-3 pt-1">
-                <div className="bg-obsidian-700/40 rounded-lg p-2 text-center">
-                  <p className="text-obsidian-400 text-[11px] mb-1">{translate("المبلغ الإجمالي")}</p>
-                  <p className="font-num font-bold text-xs lg:text-sm text-obsidian-100">
-                    {formatEGP(activeCoursesFinancials.expectedEgp)}
-                  </p>
-                  {activeCoursesFinancials.expectedUsd > 0 && (
-                    <p className="font-num text-[11px] text-obsidian-300 mt-0.5">
-                      {formatCurrency(activeCoursesFinancials.expectedUsd, 'USD')}
-                    </p>
-                  )}
-                </div>
-                <div className="bg-obsidian-700/40 rounded-lg p-2 text-center">
-                  <p className="text-emerald-400 text-[11px] mb-1">{translate("المدفوع")}</p>
-                  <p className="font-num font-bold text-xs lg:text-sm text-emerald-light">
-                    {formatEGP(activeCoursesFinancials.paidEgp)}
-                  </p>
-                  {activeCoursesFinancials.paidUsd > 0 && (
-                    <p className="font-num text-[11px] text-emerald-light/80 mt-0.5">
-                      {formatCurrency(activeCoursesFinancials.paidUsd, 'USD')}
-                    </p>
-                  )}
-                </div>
-                <div className="bg-obsidian-700/40 rounded-lg p-2 text-center">
-                  <p className="text-amber-400 text-[11px] mb-1">{translate("المتبقي")}</p>
-                  <p className="font-num font-bold text-xs lg:text-sm text-amber-400">
-                    {formatEGP(activeCoursesFinancials.remainingEgp)}
-                  </p>
-                  {activeCoursesFinancials.remainingUsd > 0 && (
-                    <p className="font-num text-[11px] text-amber-400/80 mt-0.5">
-                      {formatCurrency(activeCoursesFinancials.remainingUsd, 'USD')}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Course-by-course progress breakdown */}
-            {courseStudentStats.length > 0 && (
-              <div className="mt-3 pt-2.5 border-t border-obsidian-500/25 space-y-1 text-[11px]">
-                {courseStudentStats.map((cs) => (
-                  <div key={cs.course_id} className="flex justify-between items-center text-obsidian-300">
-                    <span className="truncate">{cs.course_name}:</span>
-                    <span className="font-num text-obsidian-200">
-                      {formatEGP(cs.paidEgp)} / {formatEGP(cs.expectedEgp)}
-                      {cs.expectedUsd > 0 && ` · ${formatCurrency(cs.paidUsd, 'USD')} / ${formatCurrency(cs.expectedUsd, 'USD')}`}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      <CourseDashboardCards operational={courseOperational} finance={courseFinance}
+        canReadOperational={canReadOperational} canReadFinance={canReadFinance}
+        operationalLoading={courseOperationalLoading} financeLoading={courseFinanceLoading}
+        operationalError={courseOperationalError} financeError={courseFinanceError}
+        retryOperational={refetchCourseOperational} retryFinance={refetchCourseFinance}/>
 
       {/* Cash Box Balances */}
       {canViewBoxes && activeBoxes.length > 0 && (

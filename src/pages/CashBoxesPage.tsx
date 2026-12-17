@@ -1,13 +1,15 @@
 import { translate } from '@/lib/translations';
 import { translateTemplate } from '@/lib/translations';
 import { useState } from 'react';
-import { Plus, ArrowRightLeft, Archive, History } from 'lucide-react';
+import { Plus, ArrowRightLeft, Archive, History, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useQuery } from '@/lib/useQuery';
 import { supabase } from '@/lib/supabase';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState, PageLoader } from '@/components/ui/Feedback';
 import { Alert } from '@/components/ui/Alert';
 import { CashBoxForm, TransferForm } from '@/components/forms/CashBoxForm';
+import { PaymentMethodsPanel } from '@/components/PaymentMethodsPanel';
+import { CashBoxEditForm } from '@/components/forms/CashBoxEditForm';
 import { CashBoxLedgerModal } from '@/components/CashBoxLedgerModal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { formatCurrency, formatEGP, formatBalance } from '@/lib/format';
@@ -23,8 +25,10 @@ const TYPE_VARIANTS: Record<string, 'emerald' | 'blue' | 'amber' | 'violet' | 'g
 };
 
 export function CashBoxesPage() {
-  const { permissions } = useAuth();
+  const { permissions, isOwner, authorizationReady } = useAuth();
   const canCreateCashBox = permissions.includes('finance.cash_boxes.create');
+  const canEditCashBox = permissions.includes('finance.cash_boxes.update');
+  const [editTarget, setEditTarget] = useState<CashBoxBalance | null>(null);
   const canArchiveCashBox = permissions.includes('finance.cash_boxes.archive');
   const canTransferFunds = permissions.includes('finance.transfers.create');
   const [formOpen, setFormOpen] = useState(false);
@@ -32,42 +36,57 @@ export function CashBoxesPage() {
   const [ledgerTarget, setLedgerTarget] = useState<CashBoxBalance | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<CashBoxBalance | null>(null);
   const [archiving, setArchiving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<CashBoxBalance | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [archiveError, setArchiveError] = useState<string | null>(null);
 
-  const { data: boxes, loading, refetch } = useQuery<CashBoxBalance[]>(async () => {
+  const { data: boxes, loading, error: queryError, refetch } = useQuery<CashBoxBalance[]>(async () => {
     const { data, error } = await supabase.rpc('rbac_list_cash_boxes_v2');
     return { data: data as CashBoxBalance[] | null, error: error?.message ?? null };
   });
 
   const handleArchive = async () => {
-    if (!archiveTarget || !canArchiveCashBox) return;
+    if (!archiveTarget || !canArchiveCashBox || archiving) return;
     setArchiving(true);
     setArchiveError(null);
     try {
-      const { data, error } = await supabase.rpc('rbac_archive_cash_box', {
-        p_cash_box_id: archiveTarget.cash_box_id,
+      const { data, error } = await supabase.rpc('rbac_fmv2_set_cash_box_active', {
+        p_box_id: archiveTarget.cash_box_id,
+        p_active: !archiveTarget.is_active,
       });
 
       if (error) {
-        setArchiveError(error.message || translate("تعذر أرشفة الخزنة. حاول مرة أخرى."));
+        setArchiveError(error.message || translate("تعذر تغيير حالة الخزنة. حاول مرة أخرى."));
         return;
       }
 
       if (data !== true) {
-        setArchiveError(translate("لم يتم العثور على الخزنة أو لا تملك صلاحية أرشفتها."));
+        setArchiveError(translate("تعذر تغيير حالة الخزنة. حاول مرة أخرى."));
         return;
       }
 
       setArchiveTarget(null);
       refetch();
     } catch {
-      setArchiveError(translate("تعذر الاتصال بالخادم لإتمام الأرشفة. تحقق من اتصالك وحاول مرة أخرى."));
+      setArchiveError(translate("تعذر الاتصال بالخادم لإتمام العملية. تحقق من اتصالك وحاول مرة أخرى."));
     } finally {
       setArchiving(false);
     }
   };
 
+  const handleDelete = async () => {
+    if (!authorizationReady || !isOwner || !deleteTarget || deleting) return;
+    setDeleting(true); setDeleteError(null);
+    try {
+      const {data,error} = await supabase.rpc('rbac_fmv2_delete_cash_box',{p_box_id:deleteTarget.cash_box_id});
+      if (error || data !== true) { setDeleteError(error?.message || translate('تعذر الحذف.')); return; }
+      setDeleteTarget(null); refetch();
+    } catch { setDeleteError(translate('تعذر الحذف.')); }
+    finally { setDeleting(false); }
+  };
   if (loading) return <PageLoader />;
+  if (queryError) return <Alert variant="error">{queryError}<button type="button" className="btn-secondary ms-2" onClick={refetch}>{translate('إعادة المحاولة')}</button></Alert>;
 
   const activeBoxes = boxes?.filter((b) => b.is_active) ?? [];
   const archivedBoxes = boxes?.filter((b) => !b.is_active) ?? [];
@@ -149,13 +168,14 @@ export function CashBoxesPage() {
                   </div>
                 </div>
 
-                <div className="flex gap-2 mt-4 pt-3 border-t border-obsidian-500/20">
+                <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-obsidian-500/20">
                   <button
                     onClick={() => setLedgerTarget(box)}
                     className="btn-secondary flex-1 text-xs py-1.5 flex items-center justify-center gap-1.5"
                   >
                     <History size={14} /> {translate("سجل الحركات")}
                   </button>
+                  {canEditCashBox && <button onClick={() => setEditTarget(box)} className="btn-ghost text-xs py-1.5" title={translate('تعديل الخزنة')}><Pencil size={14} /> {translate('تعديل')}</button>}
                   {canArchiveCashBox && <button
                     onClick={() => setArchiveTarget(box)}
                     className="btn-ghost text-xs py-1.5 text-obsidian-300 hover:text-amber-400"
@@ -184,6 +204,9 @@ export function CashBoxesPage() {
                         >
                           <History size={13} /> {translate("سجل الحركات")}
                         </button>
+                        {canEditCashBox && <button onClick={() => setEditTarget(box)} className="btn-ghost text-xs" title={translate('تعديل الخزنة')}><Pencil size={14} /> {translate('تعديل')}</button>}
+                        {canArchiveCashBox && <button onClick={() => setArchiveTarget(box)} className="btn-ghost text-xs" title={translate('استعادة الخزنة')}><RotateCcw size={14} /> {translate('استعادة')}</button>}
+                        {authorizationReady && isOwner && <button type="button" className="btn-ghost text-xs text-rose-400" title={translate('حذف الخزنة نهائيًا')} onClick={() => {setDeleteError(null);setDeleteTarget(box);}}><Trash2 size={14}/></button>}
                         <Badge variant="gray">{translate("مؤرشفة")}</Badge>
                       </div>
                     </div>
@@ -198,9 +221,16 @@ export function CashBoxesPage() {
         </>
       )}
 
+      {authorizationReady && isOwner && <PaymentMethodsPanel boxes={boxes ?? []} />}
+      {canEditCashBox && editTarget && <CashBoxEditForm key={editTarget.cash_box_id} box={editTarget} onClose={() => setEditTarget(null)} onSaved={refetch} />}
       <CashBoxForm open={formOpen} onClose={() => setFormOpen(false)} onSaved={refetch} />
       <TransferForm open={transferOpen} onClose={() => setTransferOpen(false)} onSaved={refetch} cashBoxes={activeBoxes} />
       <CashBoxLedgerModal open={!!ledgerTarget} onClose={() => setLedgerTarget(null)} box={ledgerTarget} />
+      <ConfirmDialog open={!!deleteTarget} onClose={() => {if (!deleting) setDeleteTarget(null);}} onConfirm={handleDelete}
+        title={translate('حذف الخزنة نهائيًا')} message={translate('الحذف نهائي ومسموح فقط للخزنة المؤرشفة غير المستخدمة وذات رصيد افتتاحي صفري.')}
+        confirmLabel={translate('حذف نهائي')} loading={deleting}>
+        {deleteError && <Alert variant="error">{deleteError}</Alert>}
+      </ConfirmDialog>
       <ConfirmDialog
         open={!!archiveTarget}
         onClose={() => {
@@ -210,9 +240,9 @@ export function CashBoxesPage() {
           }
         }}
         onConfirm={handleArchive}
-        title={translate("أرشفة الخزنة")}
-        message={translateTemplate('هل أنت متأكد من أرشفة خزنة "{box}"؟ لن تظهر في خيارات الدفع أو الصرف ولكن ستبقى كل معاملاتها التاريخية محفوظة.', { box: archiveTarget?.name ?? '' })}
-        confirmLabel={translate("أرشفة")}
+        title={translate(archiveTarget?.is_active ? "أرشفة الخزنة" : "استعادة الخزنة")}
+        message={archiveTarget?.is_active ? translateTemplate('هل أنت متأكد من أرشفة خزنة "{box}"؟ لن تظهر في خيارات الدفع أو الصرف ولكن ستبقى كل معاملاتها التاريخية محفوظة.', { box: archiveTarget?.name ?? '' }) : translateTemplate('هل تريد استعادة خزنة "{box}" وإتاحتها للاستخدام؟', { box: archiveTarget?.name ?? '' })}
+        confirmLabel={translate(archiveTarget?.is_active ? 'أرشفة' : 'استعادة')}
         loading={archiving}
         danger={false}
       >
