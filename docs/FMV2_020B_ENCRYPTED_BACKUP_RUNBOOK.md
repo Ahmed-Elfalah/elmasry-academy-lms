@@ -16,3 +16,6 @@ Reference: https://supabase.com/docs/guides/platform/migrating-within-supabase/b
 
 ## FMV2-020C — connection secret simplification
 Production request run 50004124855 failed in Python URI validation before database connection; export and upload did not occur. The URI contained invalid bracket syntax. Production now takes only `FMV2_DB_PASSWORD` as an environment secret; enter the raw current database password without URI, surrounding quotes or extra brackets. The code pins the previously verified TrainerPro session pooler hostname, user, port and database and percent-encodes the password. Remove obsolete `FMV2_DB_URL` environment secret after adding the new one. Keep the existing encryption passphrase. No real backup yet; retry only after owner updates the secret. No production change.
+
+## FMV2-020D — Owner secret correction and retry
+- Owner confirmed raw password secret setup and removal of obsolete URI secret. Regression fixture run 50004325686 succeeded. Deliberate export request commit 50b7c969be3ab1ff2ba8d9d1ee074638c12b745e; [production run 50004979482](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50004979482), job 154140120390. At checkpoint CLI setup succeeded and export was in progress. No production write or deployment authorized by this export request. Do not claim a backup until artifact and job success are confirmed.
