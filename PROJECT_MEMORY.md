@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020I | Actual backup restore and final rollback rehearsal passed; production release pending.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-021 | TrainerPro release migration applied; frontend deployment pending.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,14 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-020I
+## 7. Latest checkpoint — FMV2-021
+- Owner explicitly approved live cleanup and coordinated deployment. Verified encrypted backup artifact 17092867781 and downloaded ciphertext ZIP; digest matched GitHub SHA256. Owner can retain privately; no plaintext or secret exposed.
+- Hosting/build preflight [50021229797](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50021229797) success 12/12 workflow steps; existing TrainerPro URL, actual build, typecheck/lint/Telegram tests, Cloudflare project and existing Preview endpoint verified. Cloudflare production branch main, no custom domains; existing delivery workflow deploys preview, not the production alias.
+- Release commit 934d215a92612d6f0c4d99e113d40813f392df25 assembled exact passed rehearsal modules, replacing final rollback with commit. Paused existing Telegram cron job 1; verified 0 running jobs and 0 pending outbox. Applied production migration version 20261217093245 fmv2_financial_management_v2_release, success. Exact applied SQL saved in supabase/migrations/20261217093245_fmv2_financial_management_v2_release.sql. No legacy migrations replayed.
+- Postflight: 0 payments/expenses/transfers; 2 active boxes, 3 archived, 5 exact active methods and routes; 5 students, 2 courses, 5 enrollments, 3 admins and 3 auth users preserved; 18 public RLS tables; anon legacy list and authenticated legacy payment v2 denied, v3 granted. Audit and outbox history 31 to 34, maintenance events suppressed, pending 0. Cron re-enabled and verified active. FM-D56: authorized scoped live database cutover complete.
+- Frontend deployment and actual hosted acceptance remain pending. Do not rerun migration. Next merge reviewed feature branch to main and verify existing Cloudflare Preview deployment; no custom hostname/redirect change.
+
+### Previous checkpoint — FMV2-020I
 - [Run 50017781556](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50017781556), job 154183178903, success 7/7 workflow steps. Verified all archive COPY counts and actual restored-baseline release candidate postflight/rollback including exact reviewed demo ID scope. FM-D55: restore/rehearsal gate passed. [Report](docs/FMV2_020F_RESTORE_REPORT.md).
 - Remaining: owner privately retain encrypted artifact before expiry; final production migration review, fresh read-only baseline, maintenance/dispatcher isolation, explicit production authorization, coordinated frontend cutover and actual hosted acceptance. No production mutation, main merge or deployment.
 
