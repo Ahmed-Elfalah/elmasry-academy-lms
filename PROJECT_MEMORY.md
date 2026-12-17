@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-018B | Staging additive FMV2 installation verified; seed/cutover pending.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-019 | Hosted staging rollback SQL acceptance 12/12 passed.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,12 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-018B
+## 7. Latest checkpoint — FMV2-019
+- Hosted staging SQL acceptance returned "12/12 PASS; all test rows rolled back" from P03_staging_rollback_acceptance.sql. Actual installed RPCs tested routing, currencies, course aggregates, idempotency, overpayment, recovery/seals/cross-actor denial, history, safe deletion, void and unauthenticated denial. Existing staging records preserved; receipt sequence may advance.
+- FM-D48: hosted rollback acceptance without overwriting staging history. [Report](docs/FMV2_019_STAGING_ACCEPTANCE_REPORT.md). Privileged SQL with simulated JWT subjects, not actual browser/API/login E2E. Prior browser mock 12/12 and synthetic concurrency 3/3 separate.
+- Next FMV2-020 release preparation: backup/restore evidence, exact cleanup/seed/cutover plan and approval, audit/grants/parity review, hosted frontend acceptance. P01/P02/P07 open. No production mutation or deployment.
+
+### Previous checkpoint — FMV2-018B
 - Staging exact inventory corrected prior estimates: existing payments and nonzero opening balances, preserve them. Applied baseline alignment 20261217070738 and additive FMV2 installation 20261217070843 only on staging. Added branding/missing functions, student masking and 11 new RPCs; verified 18 RLS tables, zero anon new RPC execution, old payments retained, zero methods. No seed, cleanup, or legacy cutover.
 - FM-D47: exact counts override estimates, preserve staging records, do not zero opening balances or delete history. [Report](docs/FMV2_018B_STAGING_INSTALL_REPORT.md).
 - Next: staging rollback-only synthetic acceptance, notification isolation, remaining semantic/grant/audit review, secure production backup, approved cleanup/seed/cutover. No production changes or deployment. P01/P02/P07 open.
@@ -215,6 +220,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-018 / FM-D46 | Staging-only security migration applied; 16/16 RLS and 61 function grant restrictions verified. Feature migration and backup pending. |
 
 | 2026-12-17 | FMV2-018B / FM-D47 | Staging baseline and additive install verified; 11 new RPCs, 18 RLS tables; old payments preserved; seed/cutover pending. |
+
+| 2026-12-17 | FMV2-019 / FM-D48 | Actual staging SQL acceptance 12/12 and rollback verified; backup, final seed/cutover and hosted frontend acceptance pending. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
