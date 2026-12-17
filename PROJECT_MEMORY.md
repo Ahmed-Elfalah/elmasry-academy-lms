@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-023 | Searchable payment selectors and per-active-course dashboard refinement implemented; CI 15/15; merge/deploy pending.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-024 | FMV2-023 owner-approved merge and Cloudflare Preview deployment succeeded; authenticated browser acceptance remains.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -58,8 +58,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | COMPLETE — approved migration 20261217093245 applied and postflight verified |
 | P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | DEPLOYED — isolated browser tests and live seed verified |
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | DEPLOYED — five routes verified live; isolated management tests passed |
-| P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | FOLLOW-UP BRANCH — searchable student/course dropdowns, all enrollment pages loaded; browser 15/15; merge/deploy pending |
-| P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | FOLLOW-UP BRANCH — per-course breakdown foregrounded; expected/paid/remaining retained by currency; browser 15/15; merge/deploy pending |
+| P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | DEPLOYED — searchable student/course dropdowns, all enrollment pages loaded; browser 15/15; live authenticated smoke test outstanding |
+| P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | DEPLOYED — per-course breakdown foregrounded; expected/paid/remaining retained by currency; browser 15/15 |
 | P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | RELEASE VERIFIED — main merged and Preview deployed; owner authenticated browser smoke test outstanding |
 
 ### Technical guardrails
@@ -92,7 +92,15 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-023
+## 7. Latest checkpoint — FMV2-024
+- Owner explicitly approved all FMV2-023 changes, documentation, merge and publishing to the existing Preview link.
+- [PR #8](https://github.com/Ahmed77khaled/elmasry-academy-lms/pull/8) merged to main at `091e1267dd66535176b4be0228c703a142d9b01c`, 2026-12-17 21:58:01 UTC. Only approved UI, test and documentation files changed; no database migration, schema or live data mutations.
+- [Cloudflare deployment 50167476799](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50167476799), job 154706440807: 11/11 workflow steps succeeded; typecheck, lint (zero errors; one pre-existing Fast Refresh warning), 12/12 Telegram helper tests, build and deployment. Deployment log at 21:58:55 UTC confirmed immutable URL https://026a71b6.elmasry-academy-lms.pages.dev/ and alias https://preview.elmasry-academy-lms.pages.dev/.
+- Isolated Chromium 15/15 at tested functional commit 0614799bb2304be992e6f57a988d0f7fe801773a remains the regression evidence. No authenticated browser test on the actual deployed site; independent web fetch was unavailable. Owner should open the existing alias or immutable URL and verify the form and dashboard with their own account, without creating test payments unless authorized.
+- Last read-only database check: one Upcoming and one Closed course, no Active courses. No status changes authorized or made. Cards appear when a course becomes Active.
+- FM-D59: release confirmed by deployment logs; no additional migration, domain, Auth or hosting configuration changes. Record deployment in docs-only follow-up; do not redeploy unchanged application code.
+
+### Previous checkpoint — FMV2-023
 - User supplied payment-modal and dashboard screenshots and requested two searchable, selection-only fields: student first, then course; plus a clear per-active-course student and lifetime course-fee summary.
 - Branch `feature/fmv2-searchable-payment-dashboard`, Functional code commit `0614799bb2304be992e6f57a988d0f7fe801773a`; first documentation commit `3869cc30db0dac75e2673b7a345be34239f40a54`; current branch HEAD `549eaffd0a9b073d029b1bf4ddd4abbb747902b5`. No database migration, live data mutation, payment write, merge or deployment in this follow-up.
 - PaymentForm now uses two accessible searchable dropdowns. Student selection is from existing enrollments only; course options are restricted to the selected student's enrollments. Changing student clears the course, requiring explicit selection. Search is inside the dropdown; free-text values cannot be submitted. Keyboard navigation, Escape, outside click, empty/no-match states and RTL/mobile covered.
@@ -301,6 +309,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-020C / FM-D51 | First authorized export failed before connection; raw password secret composition fix pushed. Owner secret update and verified export pending. |
 
 | 2026-12-17 | FMV2-023 / FM-D58 | Searchable student/course dropdowns, paginated enrollment choices, per-active-course dashboard prominence; frontend CI success and Chromium 15/15; feature branch only, no live data changes or deployment. |
+
+| 2026-12-17 | FMV2-024 / FM-D59 | Owner approved PR #8; merged to main, Cloudflare Preview deployed successfully, 12/12 notification tests and all build/deploy steps passed; no database changes; authenticated browser verification outstanding. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
