@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020G | Isolated bootstrap-role restore and release rehearsal running.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020H | Actual archive import and baseline checks passed; full verification retry.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,12 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-020G
+## 7. Latest checkpoint — FMV2-020H
+- Actual archive restore and baseline checks PASS in run 50017410172 job 154181947941 after local-only managed schema additive compatibility (83e110fce21b70be9bad1eccd28ecb66bfbc986b). Overall job failed on post-restore shell quoting; corrected in 04dfe2f6ecfb8dc502f52b5f3f6876c319ddcd34, [retry 50017781556](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50017781556). SQL contract run 50017410182 passed.
+- Exact demo identity scope guard in d4985b9864f31c1169ec32c3f304512afe3585a9, SHA256 fingerprints of approved row ID sets checked under locks, no raw IDs. FM-D54: preserve archive and align isolated managed schema, verify all COPY counts before rollback rehearsal. [Report](docs/FMV2_020F_RESTORE_REPORT.md).
+- No hosted production modifications or deployment. Full COPY verification and release rehearsal not yet confirmed. Owner private retention of encrypted artifact required before expiry; coordinate final migration and hosted acceptance afterward.
+
+### Previous checkpoint — FMV2-020G
 - Prior restore failed roles.sql line 13 SQLSTATE 42501. Commit 68b965811f9c2f2b26b67af5bf25a3c8a1580d72 uses verified local supabase_admin superuser after network isolation; preserves entire archive, corrects stdin via docker exec -i, runs exact rollback-only release candidate and checks original baseline afterward.
 - [Run 50006454335](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50006454335), job 154145054837: download and CLI installation passed, restore/rehearsal not yet confirmed. FM-D53: local bootstrap privilege only; no skipped roles. [Report](docs/FMV2_020F_RESTORE_REPORT.md).
 - Cloudflare workflow on main pushes deploys preview branch, actual production hosting still needs verification. No main push, production migration, deletion or deploy. Next: verify run logs, backup retained privately, final migration review and coordinated release.
