@@ -94,22 +94,7 @@ python3 "$repo_root/scripts/fmv2-copy-count-check.py" "$w/data.sql" >"$w/copy-co
 if ! "${local_psql[@]}" -v ON_ERROR_STOP=1 -At <"$w/copy-counts.sql" >"$w/copy-counts.log" 2>&1; then
   echo 'Archive COPY row count verification failed'; exit 1
 fi
-grep -q '^FMV2_COPY_COUNTS_PASS
-# Review-only release rehearsal on restored baseline; assembler ends in ROLLBACK.
-bash "$repo_root/scripts/fmv2-assemble-release.sh" >"$w/candidate.sql"
-if ! "${local_psql[@]}" -v ON_ERROR_STOP=1 -v VERBOSITY=verbose <"$w/candidate.sql" >"$w/candidate.log" 2>&1; then
-  echo 'Restored-baseline release rehearsal failed.'
-  python3 - "$w/candidate.log" <<'PY'
-import re,sys
-s=open(sys.argv[1],errors='replace').read()
-for code in re.findall(r'ERROR:\s+([0-9A-Z]{5}):',s): print('Candidate diagnostic SQLSTATE',code)
-PY
-  exit 1
-fi
-grep -q 'FMV2 release candidate postflight passed' "$w/candidate.log"
-test "$("${local_psql[@]}" -Atc "SELECT to_regclass('public.payment_methods') IS NULL AND (SELECT count(*) FROM public.payments)=5 AND (SELECT count(*) FROM public.cash_boxes)=3")" = t
-echo 'PASS actual restored-baseline release candidate and rollback'
- "$w/copy-counts.log"
+grep -Fxq 'FMV2_COPY_COUNTS_PASS' "$w/copy-counts.log"
 echo 'PASS all archive COPY row counts'
 # Review-only release rehearsal on restored baseline; assembler ends in ROLLBACK.
 bash "$repo_root/scripts/fmv2-assemble-release.sh" >"$w/candidate.sql"
