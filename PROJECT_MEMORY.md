@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-017 | Staging active; schema and security drift identified.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-018 | Staging security alignment applied and verified; parity pending.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,12 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-017
+## 7. Latest checkpoint — FMV2-018
+- Applied staging-only security migration fmv2_staging_security_alignment (20261217070247); source docs/fmv2-drafts/P03_staging_security_alignment.sql. Enabled eight RLS tables, restricted excess grants on 61 functions. Verified 16/16 RLS, zero direct public table grants to anon/authenticated and zero anon executable rbac/private functions. TrainerPro untouched.
+- Detailed parity review: 81/78 public/private functions, three missing, eight normalized-text differences (some comments only). Missing academy_branding; student field masking, active-admin checks and USD protection require review. FM-D46: never weaken staging security for parity. [Report](docs/FMV2_018_STAGING_ALIGNMENT_REPORT.md).
+- Partial FMV2-018: feature migration and cleanup not yet executed; backup unverified. Next complete parity and synthetic identities/RBAC, guarded feature rehearsal, integrated acceptance. No production mutation or deployment.
+
+### Previous checkpoint — FMV2-017
 - Staging ACTIVE_HEALTHY. Read-only parity: 15/14 selected tables, 134/130 columns, 71/68 constraints, 64/64 routines with differing fingerprints; 8 policies and 13 triggers matching. Missing academy_branding, staging migration ledger and listed public tables empty.
 - Eight staging tables RLS disabled; effective direct table SELECT/INSERT/UPDATE/DELETE denied to anon/authenticated on both environments. No verified direct exposure. Production all 17 public tables RLS enabled. Review column/routine grants.
 - Production movement immutability confirmed; demo counts 5/2/2, zero opening balances, no incoming movement FK or TRUNCATE trigger found. No cleanup applied; backup unverified.
@@ -201,6 +206,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-016 / FM-D43–44 | Existing free staging restore accepted (COMING_UP); committed synthetic release and independent payment concurrency 3/3 passed. No TrainerPro changes. |
 
 | 2026-12-17 | FMV2-017 / FM-D45 | Staging active, read-only parity/security drift identified, backup pending; no hosted writes. |
+
+| 2026-12-17 | FMV2-018 / FM-D46 | Staging-only security migration applied; 16/16 RLS and 61 function grant restrictions verified. Feature migration and backup pending. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
