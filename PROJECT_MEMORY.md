@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-015 | Payment reload recovery; SQL and browser 12/12 passed.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-016 | Staging restoration accepted; committed rehearsal and concurrency 3/3 passed.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -54,13 +54,13 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 ## 4. Approved roadmap and phase ledger
 | Phase | Work and exit gate | Status |
 |---|---|---|
-| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — source/live catalog and frontend baseline verified; backup/staging and hosting verification pending |
-| P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | SYNTHETIC CONTRACT AND CUTOVER PASS — real-schema/cleanup/concurrency gates pending |
+| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — staging restore accepted (COMING_UP); backup and schema parity pending |
+| P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | SYNTHETIC COMMITTED REHEARSAL PASS — payment request concurrency 3/3; real-schema and cleanup gates pending |
 | P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | IN PROGRESS — edit/archive/restore UI compiled; browser checks pending |
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | IN PROGRESS — management UI implemented, CI passed; browser checks pending |
 | P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | IN PROGRESS — dynamic payment forms and history filter implemented; browser checks pending |
 | P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | IN PROGRESS — dynamic cards and permission-scoped aggregate RPC integration implemented; browser checks pending |
-| P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | IN PROGRESS — isolated browser 9/9 passed; real-schema and release gates pending |
+| P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | IN PROGRESS — isolated browser 12/12, committed synthetic rehearsal and payment concurrency passed; real-schema and release gates pending |
 
 ### Technical guardrails
 - Stable method ID/name/cash_box_id/active state/audit fields and suitable unique constraints; choose exact SQL after real catalog inspection. Use safe SECURITY DEFINER search_path, explicit permission checks and narrow grants. No direct financial table writes from UI.
@@ -92,7 +92,13 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-015
+## 7. Latest checkpoint — FMV2-016
+- Confirmed organization Free plan and existing trainerpro-phase0-staging INACTIVE; restore_project returned success=true under continuation approval. Last observed COMING_UP; no DB query or migration to staging yet. No new project, paid plan upgrade or production restore. Billing not independently verified beyond plan and existing project restore. TrainerPro unchanged. Staging restoration is not a current production backup.
+- Commit 7b48000cd63b26d6d5233c952328800404a086a7 adds committed release rehearsal, postflight and independent-session payment concurrency scripts guarded to loopback synthetic fmv2_ci only. [SQL CI 49995830926](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995830926), job 154110123667, completed success, 9/9 workflow steps, 12 named rollback blocks, committed postflight and concurrency 3/3 verified in logs.
+- FM-D43 restore existing free staging without upgrade; FM-D44 committed synthetic rehearsal and independent sessions before release. [Report](docs/FMV2_016_RELEASE_READINESS_REPORT.md).
+- Next: check staging ACTIVE_HEALTHY, inspect schema parity read-only, verify secure current TrainerPro backup and actual triggers/audit/cleanup, then rehearse reviewed final migration on staging. No hosted SQL mutation, final migration, main merge or deployment. Actual financial config concurrency and backup remain pending.
+
+### Previous checkpoint — FMV2-015
 - Implemented tab-scoped payment recovery (opaque request UUID only), server reconciliation and irreversible absent-request seal under shared advisory request lock. Normal and quick enrollment payment forms prompt review after reload/reopen; recorded/voided/sealed outcomes, no automatic resubmission. No sensitive payment payload stored. FM-D41 opaque token; FM-D42 server-authoritative reconciliation and seal.
 - Tested commit 08f28b4010bacfbb4836830b27f371fb186236f7. [SQL CI 49995041668](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995041668) success 12 named assertion blocks and rollback; [frontend CI 49995041726](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995041726) success 10/10 reported steps, Telegram 12/12, typecheck/lint/build; [browser CI 49995041721](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995041721) success 12/12, including payment-reload-recovery and quick-reload-seal. Logs verified.
 - [FMV2-015 report](docs/FMV2_015_PAYMENT_RECOVERY_REPORT.md). sessionStorage scope is same tab, not cross-tab/device or guaranteed after closing browser; creation confirmation for student/enrollment still non-atomic. Multi-session concurrency and two payment-enabled actor tests, seal retention, real audit/trigger validation remain pending.
@@ -184,6 +190,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-014 / FM-D40 | Safe unused-only deletion SQL/UI implemented, SQL 10 assertion blocks and frontend CI passed, browser regression 9/9. Expanded browser 10/10 passed; staging inactive. No hosted changes. |
 
 | 2026-12-17 | FMV2-015 / FM-D41–42 | Same-tab payment recovery and server seal implemented; SQL 12 assertion blocks, browser 12/12, frontend CI passed. Backup/staging remain open; no hosted changes. |
+
+| 2026-12-17 | FMV2-016 / FM-D43–44 | Existing free staging restore accepted (COMING_UP); committed synthetic release and independent payment concurrency 3/3 passed. No TrainerPro changes. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
