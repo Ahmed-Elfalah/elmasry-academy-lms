@@ -4,7 +4,7 @@ Branch: `feature/fmv2-searchable-payment-dashboard`
 Functional code commit: `0614799bb2304be992e6f57a988d0f7fe801773a`  
 First documentation commit: `3869cc30db0dac75e2673b7a345be34239f40a54`  
 Current branch HEAD: `549eaffd0a9b073d029b1bf4ddd4abbb747902b5`  
-Status: implementation and isolated QA complete; PR/merge/deployment pending.
+Status: implementation and isolated QA complete; owner-approved merge and Preview deployment succeeded. See release record below.
 
 ## 1. Payment registration form
 
@@ -41,3 +41,12 @@ The selector now loads all enrollments in 500-row pages through the existing `rb
 - No merge or deployment performed. After approval, merge will invoke the existing Cloudflare Preview deployment workflow; no custom domain or Auth redirect change is included.
 
 Decision: **FM-D58** — explicit searchable student then course selection, complete enrollment pagination, prominent per-active-course totals, preserve the separate academy-wide unique student count.
+
+## 5. Approved release — FMV2-024 / FM-D59
+
+- [PR #8](https://github.com/Ahmed77khaled/elmasry-academy-lms/pull/8) merged to main at `091e1267dd66535176b4be0228c703a142d9b01c` after owner approval.
+- [Deployment run 50167476799](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50167476799): success, 11/11 workflow steps, 12/12 Telegram tests, zero lint errors (one pre-existing warning).
+- Existing stable Preview alias: https://preview.elmasry-academy-lms.pages.dev/
+- Immutable release URL: https://026a71b6.elmasry-academy-lms.pages.dev/
+- Cloudflare deployment logs verified both URLs. Independent web fetch unavailable; authenticated owner browser acceptance remains outstanding. No test payments, database changes, course status changes or new hosting/domain configuration.
+- Documentation-only follow-up does not require another deployment of identical application code.
