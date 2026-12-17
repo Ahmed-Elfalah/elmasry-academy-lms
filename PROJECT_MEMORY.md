@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020C | Export blocked by malformed URI; raw password secret fix.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020D | Production encrypted backup retry requested; verification pending.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,11 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-020C
+## 7. Latest checkpoint — FMV2-020D
+- Owner confirmed corrected secret and removal of obsolete URI secret. Regression fixture run 50004325686 passed. Request commit 50b7c969be3ab1ff2ba8d9d1ee074638c12b745e; [production run 50004979482](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50004979482), job 154140120390. CLI setup passed, export in progress at checkpoint.
+- Next verify production job logs and encrypted artifact, owner download into private storage, isolated restore evidence. [Runbook](docs/FMV2_020B_ENCRYPTED_BACKUP_RUNBOOK.md). No production modification or deployment, backup gate remains open until verified.
+
+### Previous checkpoint — FMV2-020C
 - Owner configured branch-restricted fmv2-backup environment and both original secrets, confirmed no current platform users/writes and demo financial data. Authorized export only. Request commit b44d6970dca3629d52b40b809229d60be1a8d0f6, [run 50004124855](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50004124855) production job 154137277700 failed in urllib URI validation (invalid bracket syntax) before database connection; upload skipped. No backup or production write.
 - Fix commit 93311a427f2ac4b9d6fe792b6d4bac28522dceec: production runner constructs connection URI from raw FMV2_DB_PASSWORD secret, pins verified session-pooler hostname/user/port and percent-encodes password; sanitized fixture parser. FM-D51: avoid mobile URI composition and secret-bearing parse errors. Existing FMV2_BACKUP_PASSPHRASE unchanged. [Runbook](docs/FMV2_020B_ENCRYPTED_BACKUP_RUNBOOK.md).
 - Next: owner add FMV2_DB_PASSWORD (only raw DB password, no URI, no added brackets), remove obsolete FMV2_DB_URL; verify fixture regression and retry deliberate export. No production backup/restore evidence, migration, cleanup, merge or deploy yet.
