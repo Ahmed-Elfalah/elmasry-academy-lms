@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-018 | Staging security alignment applied and verified; parity pending.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-018B | Staging additive FMV2 installation verified; seed/cutover pending.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,12 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-018
+## 7. Latest checkpoint — FMV2-018B
+- Staging exact inventory corrected prior estimates: existing payments and nonzero opening balances, preserve them. Applied baseline alignment 20261217070738 and additive FMV2 installation 20261217070843 only on staging. Added branding/missing functions, student masking and 11 new RPCs; verified 18 RLS tables, zero anon new RPC execution, old payments retained, zero methods. No seed, cleanup, or legacy cutover.
+- FM-D47: exact counts override estimates, preserve staging records, do not zero opening balances or delete history. [Report](docs/FMV2_018B_STAGING_INSTALL_REPORT.md).
+- Next: staging rollback-only synthetic acceptance, notification isolation, remaining semantic/grant/audit review, secure production backup, approved cleanup/seed/cutover. No production changes or deployment. P01/P02/P07 open.
+
+### Previous checkpoint — FMV2-018
 - Applied staging-only security migration fmv2_staging_security_alignment (20261217070247); source docs/fmv2-drafts/P03_staging_security_alignment.sql. Enabled eight RLS tables, restricted excess grants on 61 functions. Verified 16/16 RLS, zero direct public table grants to anon/authenticated and zero anon executable rbac/private functions. TrainerPro untouched.
 - Detailed parity review: 81/78 public/private functions, three missing, eight normalized-text differences (some comments only). Missing academy_branding; student field masking, active-admin checks and USD protection require review. FM-D46: never weaken staging security for parity. [Report](docs/FMV2_018_STAGING_ALIGNMENT_REPORT.md).
 - Partial FMV2-018: feature migration and cleanup not yet executed; backup unverified. Next complete parity and synthetic identities/RBAC, guarded feature rehearsal, integrated acceptance. No production mutation or deployment.
@@ -208,6 +213,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-017 / FM-D45 | Staging active, read-only parity/security drift identified, backup pending; no hosted writes. |
 
 | 2026-12-17 | FMV2-018 / FM-D46 | Staging-only security migration applied; 16/16 RLS and 61 function grant restrictions verified. Feature migration and backup pending. |
+
+| 2026-12-17 | FMV2-018B / FM-D47 | Staging baseline and additive install verified; 11 new RPCs, 18 RLS tables; old payments preserved; seed/cutover pending. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
