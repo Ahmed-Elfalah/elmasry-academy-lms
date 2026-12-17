@@ -1,0 +1,74 @@
+name: FMV2 encrypted backup
+on:
+  push:
+    branches: ['feature/financial-management-v2']
+    paths:
+      - '.github/workflows/fmv2-encrypted-backup.yml'
+      - 'scripts/fmv2-encrypted-backup.sh'
+      - 'docs/fmv2-backup-request.txt'
+permissions:
+  contents: read
+concurrency:
+  group: fmv2-encrypted-backup
+  cancel-in-progress: false
+jobs:
+  test-fixture:
+    if: github.event.head_commit.message != 'backup: request FMV2 encrypted production snapshot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable-fixture-only
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install fixed CLI version
+        run: npm install --prefix "$RUNNER_TEMP/fmv2-cli" --no-audit --no-fund supabase@2.122.1
+      - name: Create and export synthetic fixture
+        env:
+          PGPASSWORD: disposable-fixture-only
+          FMV2_DB_URL: postgresql://postgres:disposable-fixture-only@127.0.0.1:5432/postgres
+          FMV2_BACKUP_PASSPHRASE: disposable-fixture-passphrase-only-123456789
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/fmv2-cli/node_modules/.bin:$PATH"
+          psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE TABLE public.cash_boxes(id integer PRIMARY KEY); CREATE TABLE public.payments(id integer PRIMARY KEY,box_id integer REFERENCES public.cash_boxes); INSERT INTO public.cash_boxes VALUES(1); INSERT INTO public.payments VALUES(1,1),(2,1);"
+          bash scripts/fmv2-encrypted-backup.sh fixture
+      # No fixture artifact needed.
+  production-export:
+    if: github.ref == 'refs/heads/feature/financial-management-v2' && github.event.head_commit.message == 'backup: request FMV2 encrypted production snapshot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: fmv2-backup
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install fixed CLI version
+        run: npm install --prefix "$RUNNER_TEMP/fmv2-cli" --no-audit --no-fund supabase@2.122.1
+      - name: Export and encrypt in isolated runner
+        env:
+          FMV2_DB_URL: ${{ secrets.FMV2_DB_URL }}
+          FMV2_BACKUP_PASSPHRASE: ${{ secrets.FMV2_BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/fmv2-cli/node_modules/.bin:$PATH"
+          bash scripts/fmv2-encrypted-backup.sh production
+      - name: Upload ONLY encrypted backup and ciphertext checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: trainerpro-encrypted-backup
+          path: |
+            ${{ runner.temp }}/fmv2-encrypted/trainerpro-production.tar.gpg
+            ${{ runner.temp }}/fmv2-encrypted/trainerpro-production.tar.gpg.sha256
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
