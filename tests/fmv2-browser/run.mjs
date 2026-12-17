@@ -61,8 +61,9 @@ try{
   assert.equal(await d.getByRole('option',{name:/CMA/}).count(),1);
   assert.equal(await d.getByRole('option',{name:/System/}).count(),1);
   const courseSearch=d.getByRole('searchbox',{name:'Search course name...'});
+  const courseList=d.getByRole('listbox',{name:'Course name'});
   await courseSearch.fill('System');
-  assert.equal(await d.getByRole('option').count(),1);
+  assert.equal(await courseList.getByRole('option').count(),1);
   await d.getByRole('option',{name:/System/}).click();
   assert.match(await course.innerText(),/System/);
   await student.click();
@@ -71,8 +72,9 @@ try{
   assert.equal(await student.innerText(),'Second fixture student');
   assert.equal(await course.innerText(),'-- Choose a course --');
   await course.click();
-  assert.equal(await d.getByRole('option',{name:/CMA/}).count(),1);
-  assert.equal(await d.getByRole('option',{name:/System/}).count(),0);
+  const secondCourseList=d.getByRole('listbox',{name:'Course name'});
+  assert.equal(await secondCourseList.getByRole('option',{name:/CMA/}).count(),1);
+  assert.equal(await secondCourseList.getByRole('option',{name:/System/}).count(),0);
   await d.getByRole('searchbox',{name:'Search course name...'}).fill('not-a-course');
   await d.getByText('No matching results.',{exact:true}).waitFor();
   await d.getByRole('searchbox',{name:'Search course name...'}).press('Escape');
@@ -89,8 +91,9 @@ try{
   await d.getByRole('option',{name:'Second fixture student',exact:true}).click();
   assert.equal(await course.innerText(),'-- اختر اسم الدورة التدريبية --');
   await course.click();
+  const courseList=d.getByRole('listbox',{name:'اسم الدورة التدريبية'});
   await d.getByRole('searchbox',{name:'ابحث عن اسم الدورة التدريبية...'}).fill('CMA');
-  await d.getByRole('option',{name:/CMA/}).click();
+  await courseList.getByRole('option',{name:/CMA/}).click();
   assert.match(await course.innerText(),/CMA/);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'payment modal horizontal overflow');
  },{width:390,height:844});
