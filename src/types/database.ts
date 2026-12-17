@@ -202,3 +202,10 @@ export interface PaymentMethodConfig {
   is_active: boolean;
   box_active: boolean;
 }
+
+export interface PaymentMethodOption {
+  payment_method_id: string;
+  method_name: string;
+  cash_box_id: string;
+  cash_box_name: string;
+}

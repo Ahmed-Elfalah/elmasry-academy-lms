@@ -1,12 +1,15 @@
 import { translate, translateTemplate } from '@/lib/translations';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Modal } from '@/components/ui/Modal';
 import { Input, Select, Textarea, FormActions } from '@/components/ui/Form';
 import { Alert } from '@/components/ui/Alert';
-import { formatCurrency, formatBalance, todayISO } from '@/lib/format';
-import type { EnrollmentBalance, CashBoxBalance } from '@/types/database';
+import { formatCurrency, todayISO } from '@/lib/format';
+import type { EnrollmentBalance, PaymentMethodOption } from '@/types/database';
+
+import { newPaymentRequest, submitPayment, validPaymentAmount } from '@/lib/fmv2Payments';
+import type { PendingPayment } from '@/lib/fmv2Payments';
 
 interface PaymentFormProps {
   open: boolean;
@@ -17,15 +20,16 @@ interface PaymentFormProps {
 
 export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }: PaymentFormProps) {
   const [enrollments, setEnrollments] = useState<EnrollmentBalance[]>([]);
-  const [cashBoxes, setCashBoxes] = useState<CashBoxBalance[]>([]);
+  const [methods, setMethods] = useState<PaymentMethodOption[]>([]);
+  const pending = useRef<PendingPayment | null>(null);
+  const busy = useRef(false);
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
   const [courseSearch, setCourseSearch] = useState('');
   const [selectedEnrollment, setSelectedEnrollment] = useState(preselectedEnrollmentId ?? '');
-  const [cashBoxId, setCashBoxId] = useState('');
   const [amount, setAmount] = useState('');
   const [paymentDate, setPaymentDate] = useState(todayISO());
-  const [method, setMethod] = useState('Cash');
+  const [method, setMethod] = useState('');
   const [receiptRef, setReceiptRef] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
@@ -42,11 +46,13 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
       setStudentSearch('');
       setCourseSearch('');
       setPaymentDate(todayISO());
-      setMethod('Cash');
+      setMethod('');
+      setMethods([]);
+      pending.current = null;
 
       Promise.all([
         supabase.rpc('rbac_list_enrollments_v2', { p_search: null, p_limit: 500, p_offset: 0 }),
-        supabase.rpc('rbac_list_cash_boxes_v2'),
+        supabase.rpc('rbac_fmv2_payment_options'),
       ]).then(([enrRes, boxRes]) => {
         const enrollmentRows = ((enrRes.data ?? []) as EnrollmentBalance[]).filter(
           (enrollment) => enrollment.enrollment_status !== 'Dropped'
@@ -60,12 +66,9 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
           setSelectedStudentId('');
         }
 
-        const activeBoxes = ((boxRes.data ?? []) as CashBoxBalance[]).filter((box) => box.is_active);
-        setCashBoxes(activeBoxes);
-        if (activeBoxes.length > 0) {
-          setCashBoxId(activeBoxes[0].cash_box_id);
-        }
-      });
+        if (enrRes.error || boxRes.error) setError(enrRes.error?.message || boxRes.error?.message || translate('تعذر تحميل طرق الدفع.'));
+        setMethods((boxRes.data ?? []) as PaymentMethodOption[]);
+      }).catch(() => setError(translate('تعذر تحميل طرق الدفع.')));
     }
   }, [open, preselectedEnrollmentId]);
 
@@ -118,38 +121,40 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
     e.preventDefault();
     if (!selectedStudentId) { setError(translate("يرجى اختيار الطالب")); return; }
     if (!selectedEnrollment) { setError(translate("يرجى اختيار الدورة التدريبية")); return; }
-    if (!cashBoxId) { setError(translate("يرجى اختيار الخزنة")); return; }
-    if (!amount || parseFloat(amount) <= 0) { setError(translate("المبلغ يجب أن يكون أكبر من صفر ولا يمكن إدخال مبالغ بالسالب")); return; }
-
-    setSaving(true);
-    setError(null);
-
-    const { error: rpcError } = await supabase.rpc('rbac_record_payment_v2', {
-      p_enrollment_id: selectedEnrollment,
-      p_cash_box_id: cashBoxId,
-      p_amount: parseFloat(amount),
-      p_payment_date: paymentDate,
-      p_method: method,
-      p_receipt_ref: receiptRef.trim() || null,
-      p_notes: notes.trim() || null,
-    });
-
-    if (rpcError) {
-      setError(rpcError.message);
-      setSaving(false);
+    if (busy.current) return;
+    if (!methods.some(m => m.payment_method_id === method)) { setError(translate('اختر طريقة دفع متاحة.')); return; }
+    if (!validPaymentAmount(amount)) { setError(translate('المبلغ يجب أن يكون أكبر من صفر ولا يمكن إدخال مبالغ بالسالب')); return; }
+    const payload = {
+      p_enrollment_id: selectedEnrollment, p_payment_method_id: method,
+      p_amount: Number(amount), p_payment_date: paymentDate,
+      p_receipt_ref: receiptRef.trim() || null, p_notes: notes.trim() || null,
+    };
+    if (!pending.current) pending.current = newPaymentRequest(payload);
+    else if (JSON.stringify(pending.current.payload) !== JSON.stringify(payload)) {
+      setError(translate('توجد دفعة غير مؤكدة. أعد نفس البيانات وحاول مرة أخرى، أو راجع سجل الدفعات قبل بدء طلب جديد.'));
       return;
     }
-
-    setSaving(false);
-    onSaved();
-    onClose();
+    busy.current = true;
+    setSaving(true);
+    setError(null);
+    try {
+      await submitPayment(pending.current);
+      pending.current = null;
+      onSaved();
+      onClose();
+    } catch (err) {
+      setError(translate('تعذر تأكيد الدفعة. أعد المحاولة بنفس البيانات أو راجع سجل الدفعات قبل تسجيلها من جديد.') + ' ' + (err instanceof Error ? err.message : ''));
+    } finally { busy.current = false; setSaving(false); }
   };
 
+  const selectedMethod = methods.find(m => m.payment_method_id === method);
+  const close = () => { if (!busy.current && (!pending.current || window.confirm(translate('توجد دفعة غير مؤكدة. راجع سجل الدفعات قبل تسجيلها من جديد. هل تريد الإغلاق؟')))) onClose(); };
   return (
-    <Modal open={open} onClose={onClose} title={translate("تسجيل دفعة جديدة")} subtitle={translate("أدخل تفاصيل الدفعة")}>
+    <Modal open={open} onClose={close} title={translate("تسجيل دفعة جديدة")} subtitle={translate("أدخل تفاصيل الدفعة")}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <Alert variant="error">{error}</Alert>}
 
+        <fieldset disabled={saving} className="space-y-4">
         {/* 2-Step Enrollment Selection: Student + Course */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-obsidian-700/40 p-3 rounded-xl border border-obsidian-500/30">
           {/* 1. Student Selection with Search */}
@@ -259,16 +264,7 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
           </div>
         )}
 
-        <Select
-          label={translate("الخزنة المستلمة")}
-          value={cashBoxId}
-          onChange={(e) => setCashBoxId(e.target.value)}
-          options={cashBoxes.map((b) => ({
-            value: b.cash_box_id,
-            label: translateTemplate('{name} (الرصيد: {amount})', { name: b.name, amount: formatBalance(selectedEnr?.agreed_currency === 'USD' ? (b.current_balance_usd ?? 0) : b.current_balance, selectedEnr?.agreed_currency ?? 'EGP') }),
-          }))}
-          required
-        />
+        <Input label={translate("الخزنة المستلمة")} value={selectedMethod?.cash_box_name ?? "—"} readOnly />
 
         <div className="grid grid-cols-2 gap-4">
           <Input
@@ -297,12 +293,8 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
             label={translate("طريقة الدفع")}
             value={method}
             onChange={(e) => setMethod(e.target.value)}
-            options={[
-              { value: 'Cash', label: translate("كاش") },
-              { value: 'Bank Transfer', label: translate("تحويل بنكي") },
-              { value: 'Vodafone Cash', label: translate("فودافون كاش") },
-              { value: 'InstaPay', label: translate("إنستاباي") },
-            ]}
+            options={[{value: "", label: translate("اختر طريقة دفع متاحة.")}, ...methods.map(m => ({value:m.payment_method_id,label:m.method_name}))]}
+            required
           />
           <Input
             label={translate("مرجع التحويل الخارجي (اختياري)")}
@@ -320,9 +312,10 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
           onChange={(e) => setNotes(e.target.value)}
         />
 
+        </fieldset>
         <FormActions>
-          <button type="button" onClick={onClose} className="btn-secondary">{translate("إلغاء")}</button>
-          <button type="submit" disabled={saving} className="btn-primary">
+          <button type="button" onClick={close} disabled={saving} className="btn-secondary">{translate("إلغاء")}</button>
+          <button type="submit" disabled={saving || !selectedMethod} className="btn-primary">
             {saving ? translate("جاري التسجيل...") : translate("تسجيل الدفعة")}
           </button>
         </FormActions>

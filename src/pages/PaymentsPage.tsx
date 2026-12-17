@@ -91,9 +91,8 @@ export function PaymentsPage() {
       enrollments: { students: { name: payment.student_name, phone: payment.student_phone }, courses: { course_name: payment.course_name } },
       cash_boxes: { name: payment.cash_box_name },
     })) as unknown as RawPaymentRow[];
-    const filtered = methodFilter ? rows.filter((payment) => payment.method === methodFilter) : rows;
-    return { data: filtered, error: null };
-  }, [methodFilter]);
+    return { data: rows, error: null };
+  });
 
   const handleVoid = async () => {
     if (!voidTarget || !canVoidPayments) return;
@@ -137,6 +136,7 @@ export function PaymentsPage() {
 
   // Filter payments by search and date range
   const filteredPayments = (payments ?? []).filter((p) => {
+    if (methodFilter && p.method !== methodFilter) return false;
     // 1. Date Range
     if (!isDateInRange(p.payment_date, datePreset, customStart, customEnd)) {
       return false;
@@ -183,7 +183,7 @@ export function PaymentsPage() {
       p.currency,
       p.amount,
       p.cash_boxes?.name ?? '—',
-      translate(METHOD_LABELS[p.method] ?? p.method),
+      METHOD_LABELS[p.method] ? translate(METHOD_LABELS[p.method]) : (p.method ?? '—'),
       p.receipt_ref ?? '',
       p.voided_at ? translate("ملغاة") : translate("معتمدة"),
       p.void_reason ?? '',
@@ -237,14 +237,11 @@ export function PaymentsPage() {
           {/* Payment Method filter */}
           <select
             value={methodFilter}
-            onChange={(e) => setMethodFilter(e.target.value)}
+            onChange={(e) => { setMethodFilter(e.target.value); setPage(1); }}
             className="input-base w-auto text-sm"
           >
             <option value="">{translate("كل طرق الدفع")}</option>
-            <option value="Cash">{translate("كاش")}</option>
-            <option value="Vodafone Cash">{translate("فودافون كاش")}</option>
-            <option value="InstaPay">{translate("إنستاباي")}</option>
-            <option value="Bank Transfer">{translate("تحويل بنكي")}</option>
+            {Array.from(new Set([...(payments ?? []).map(p => p.method).filter(Boolean), ...(methodFilter ? [methodFilter] : [])])).sort().map(method => <option key={method} value={method}>{METHOD_LABELS[method] ? translate(METHOD_LABELS[method]) : method}</option>)}
           </select>
 
           {/* Date Range Preset Selector */}
@@ -362,7 +359,7 @@ export function PaymentsPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 hidden md:table-cell">
-                        <Badge variant="blue">{translate(METHOD_LABELS[p.method] ?? p.method)}</Badge>
+                        <Badge variant="blue">{METHOD_LABELS[p.method] ? translate(METHOD_LABELS[p.method]) : (p.method ?? '—')}</Badge>
                       </td>
                       <td className="px-4 py-3">
                         {isVoided ? (

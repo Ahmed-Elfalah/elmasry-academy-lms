@@ -3,6 +3,17 @@ import type { Locale } from '@/context/localeState';
 
 // Arabic product vocabulary: الدورة التدريبية، التسجيل، الدفعة، سند السداد، المصروف، الخزنة، مدير النظام، مالك المنصة، سجل التدقيق.
 const en: Record<string, string> = {
+  "اختر طريقة دفع متاحة.": "Choose an available payment method.",
+  "اختر طريقة دفع متاحة وأدخل مبلغًا صحيحًا.": "Choose an available payment method and enter a valid amount.",
+  "توجد دفعة غير مؤكدة. أعد نفس البيانات وحاول مرة أخرى، أو راجع سجل الدفعات قبل بدء طلب جديد.": "A payment is unconfirmed. Retry with identical details or review payment history before starting a new request.",
+  "تعذر تأكيد الدفعة. أعد المحاولة بنفس البيانات أو راجع سجل الدفعات قبل تسجيلها من جديد.": "Payment could not be confirmed. Retry with the same details or check history before recording again.",
+  "توجد دفعة غير مؤكدة. راجع سجل الدفعات قبل تسجيلها من جديد. هل تريد الإغلاق؟": "A payment is unconfirmed. Check payment history before recording it again. Close?",
+  "تم تسجيل الاشتراك، والدفعة غير مؤكدة": "Enrollment saved; payment unconfirmed",
+  "تم حفظ الاشتراك. أعد محاولة الدفعة نفسها فقط، أو راجع سجل الدفعات قبل التحصيل مرة أخرى.": "Enrollment saved. Retry only the same payment or review payment history before collecting again.",
+  "إنهاء ومراجعة السجل": "Finish and review history",
+  "إعادة محاولة الدفعة": "Retry payment",
+  "مبلغ الدفعة الأولى ({currency})": "Initial payment amount ({currency})",
+  "تم التسجيل لكن لم يتم تأكيد رقم الاشتراك. راجع الاشتراكات قبل إعادة المحاولة.": "Enrollment saved but its ID was not confirmed. Review enrollments before retrying.",
   "إدارة طرق الدفع": "Payment method management",
   "إضافة طريقة دفع": "Add payment method",
   "تعديل طريقة الدفع": "Edit payment method",
