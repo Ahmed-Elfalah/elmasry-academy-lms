@@ -106,16 +106,8 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
 
   const handleStudentChange = (newStudentId: string) => {
     setSelectedStudentId(newStudentId);
-    if (!newStudentId) {
-      setSelectedEnrollment('');
-      return;
-    }
-    const studentEnrs = enrollments.filter((e) => e.student_id === newStudentId);
-    if (studentEnrs.length === 1) {
-      setSelectedEnrollment(studentEnrs[0].enrollment_id);
-    } else if (!studentEnrs.some((e) => e.enrollment_id === selectedEnrollment)) {
-      setSelectedEnrollment('');
-    }
+    // Always require an explicit course choice after changing the student.
+    setSelectedEnrollment('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Check, ChevronDown, Search } from 'lucide-react';
 
-export interface SearchableSelectOption {
+interface SearchableSelectOption {
   value: string;
   label: string;
   searchText?: string;
@@ -73,9 +73,9 @@ export function SearchableSelect({
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
       listRef.current?.querySelector<HTMLButtonElement>('[role="option"]')?.focus();
-    } else if (event.key === 'Enter' && filtered.length === 1) {
+    } else if (event.key === 'Enter') {
       event.preventDefault();
-      choose(filtered[0].value);
+      if (filtered.length === 1) choose(filtered[0].value);
     }
   };
 

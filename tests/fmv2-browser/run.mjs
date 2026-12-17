@@ -69,6 +69,7 @@ try{
   await d.getByRole('searchbox',{name:'Search student name...'}).fill('Second');
   await d.getByRole('option',{name:'Second fixture student',exact:true}).click();
   assert.equal(await student.innerText(),'Second fixture student');
+  assert.equal(await course.innerText(),'-- Choose a course --');
   await course.click();
   assert.equal(await d.getByRole('option',{name:/CMA/}).count(),1);
   assert.equal(await d.getByRole('option',{name:/System/}).count(),0);
@@ -78,6 +79,21 @@ try{
   assert.match(await course.innerText(),/CMA/);
   assert.equal(await d.locator('select').count(),1,'only the payment method remains a native select');
  });
+ await scenario('payment-searchable-mobile-rtl','view=payment&lang=ar',async p=>{
+  const d=p.getByRole('dialog');
+  assert.equal(await p.locator('html').getAttribute('dir'),'rtl');
+  const student=d.getByRole('combobox',{name:'اسم الطالب'});
+  const course=d.getByRole('combobox',{name:'اسم الدورة التدريبية'});
+  await student.click();
+  await d.getByRole('searchbox',{name:'ابحث عن اسم الطالب...'}).fill('Second');
+  await d.getByRole('option',{name:'Second fixture student',exact:true}).click();
+  assert.equal(await course.innerText(),'-- اختر اسم الدورة التدريبية --');
+  await course.click();
+  await d.getByRole('searchbox',{name:'ابحث عن اسم الدورة التدريبية...'}).fill('CMA');
+  await d.getByRole('option',{name:/CMA/}).click();
+  assert.match(await course.innerText(),/CMA/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'payment modal horizontal overflow');
+ },{width:390,height:844});
  await scenario('cashbox-and-method','view=boxes',async p=>{
   await p.getByRole('heading',{name:'Fixture wallet',exact:true}).waitFor();
   await p.locator('button[title="Edit cash box"]').first().click();
@@ -171,5 +187,5 @@ try{
   assert.equal(await p.evaluate(()=>sessionStorage.getItem('fmv2.pending-payment.v1')),null);
   await p.getByRole('button',{name:'Reviewed',exact:true}).click();
  });
- console.log('FMV2 BROWSER PASS '+passed+'/13');
+ console.log('FMV2 BROWSER PASS '+passed+'/14');
 }finally{await browser.close();}
