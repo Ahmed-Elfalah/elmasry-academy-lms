@@ -22,7 +22,7 @@ BEGIN
                 WHERE table_schema='public' AND table_name='payments'
                   AND column_name='amount' AND numeric_precision=10 AND numeric_scale=2)
   THEN RAISE EXCEPTION 'FMV2 draft preflight: unexpected baseline'; END IF;
-END
+END;
 $check$;
 
 CREATE TABLE public.payment_methods (
@@ -56,7 +56,7 @@ BEGIN
    RAISE EXCEPTION 'Payment identity is immutable' USING ERRCODE='42501';
  END IF;
  RETURN NEW;
-END
+END;
 $fn$;
 REVOKE ALL ON FUNCTION private.fmv2_guard_payment_identity() FROM PUBLIC,anon,authenticated;
 CREATE TRIGGER trg_fmv2_payment_identity BEFORE UPDATE ON public.payments
@@ -74,7 +74,7 @@ BEGIN
  FROM public.courses c LEFT JOIN public.enrollments e ON e.course_id=c.course_id AND e.status='Active'
  WHERE c.availability_status='Active'
  GROUP BY c.course_id,c.course_name ORDER BY c.course_name,c.course_id;
-END
+END;
 $fn$;
 
 -- Proposed policy: preserve current dashboard's Active enrollment scope.
@@ -104,7 +104,7 @@ BEGIN
  LEFT JOIN per_enrollment a ON a.course_id=c.course_id AND a.agreed_currency=x.code
  WHERE c.availability_status='Active'
  GROUP BY c.course_id,c.course_name,x.code ORDER BY c.course_name,c.course_id,x.code;
-END
+END;
 $fn$;
 
 -- Minimal selection data for payment entry, not balances or private audit metadata.
@@ -117,7 +117,7 @@ BEGIN
  RETURN QUERY SELECT m.payment_method_id,m.name::text,b.cash_box_id,b.name::text
  FROM public.payment_methods m JOIN public.cash_boxes b ON b.cash_box_id=m.cash_box_id
  WHERE m.is_active AND b.is_active ORDER BY m.name,m.payment_method_id;
-END
+END;
 $fn$;
 
 -- No client-supplied box. The backend resolves it under locks.
@@ -166,7 +166,7 @@ BEGIN
     v_method.payment_method_id,p_request_id)
  RETURNING * INTO v_payment;
  RETURN QUERY SELECT v_payment.payment_id,v_payment.receipt_number;
-END
+END;
 $fn$;
 
 REVOKE ALL ON FUNCTION public.rbac_fmv2_dashboard_operational() FROM PUBLIC,anon,authenticated;
