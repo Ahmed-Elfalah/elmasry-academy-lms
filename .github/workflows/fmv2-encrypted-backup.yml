@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   test-fixture:
-    if: github.event.head_commit.message != 'backup: request FMV2 encrypted production snapshot'
+    if: >-
+      github.event.head_commit.message != 'backup: request FMV2 encrypted production snapshot'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
@@ -44,7 +45,8 @@ jobs:
           bash scripts/fmv2-encrypted-backup.sh fixture
       # No fixture artifact needed.
   production-export:
-    if: github.ref == 'refs/heads/feature/financial-management-v2' && github.event.head_commit.message == 'backup: request FMV2 encrypted production snapshot'
+    if: >-
+      github.ref == 'refs/heads/feature/financial-management-v2' && github.event.head_commit.message == 'backup: request FMV2 encrypted production snapshot'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: fmv2-backup
