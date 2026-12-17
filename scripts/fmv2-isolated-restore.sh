@@ -44,6 +44,13 @@ if [[ "$("${local_psql[@]}" -Atc 'SELECT rolsuper FROM pg_roles WHERE rolname=cu
   echo 'Local bootstrap administrator unavailable or not superuser; stop without import.'; exit 1
 fi
 echo 'PASS disposable bootstrap administrator verified'
+# Align managed schemas before import. Local-only; no changes to existing column definitions.
+if ! "${local_psql[@]}" -v ON_ERROR_STOP=1 -v VERBOSITY=verbose <"$repo_root/docs/fmv2-drafts/P05_local_managed_schema_compat.sql" >"$w/compat.log" 2>&1; then
+  echo 'Managed schema compatibility failed.'
+  grep -oE 'ERROR:  [0-9A-Z]{5}:' "$w/compat.log" | sort -u || true
+  exit 1
+fi
+echo 'PASS managed schema additive compatibility'
 # Copy files only into local container; no SQL text or raw error messages printed.
 for f in roles.sql schema.sql data.sql; do
   docker cp "$w/$f" "$db_container:/tmp/fmv2-$f"
@@ -72,6 +79,9 @@ BEGIN
  OR (SELECT count(*) FROM public.students)<>5 OR (SELECT count(*) FROM public.courses)<>2
  OR (SELECT count(*) FROM public.enrollments)<>5
  OR (SELECT count(*) FROM public.admins)<>3
+ OR (SELECT count(*) FROM auth.users)<>3
+ OR (SELECT count(*) FROM storage.buckets)<>2
+ OR (SELECT count(*) FROM storage.objects)<>0
  OR (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relrowsecurity)<>17
  THEN RAISE EXCEPTION 'Restored baseline mismatch'; END IF;
  IF EXISTS(SELECT 1 FROM public.admins a LEFT JOIN auth.users u ON u.id=a.auth_user_id WHERE u.id IS NULL)
@@ -79,6 +89,28 @@ BEGIN
 END;$qa$;
 SQL
 echo 'PASS actual archive restore and application baseline checks'
+# Verify each original COPY section's row count without printing row contents.
+python3 "$repo_root/scripts/fmv2-copy-count-check.py" "$w/data.sql" >"$w/copy-counts.sql"
+if ! "${local_psql[@]}" -v ON_ERROR_STOP=1 -At <"$w/copy-counts.sql" >"$w/copy-counts.log" 2>&1; then
+  echo 'Archive COPY row count verification failed'; exit 1
+fi
+grep -q '^FMV2_COPY_COUNTS_PASS
+# Review-only release rehearsal on restored baseline; assembler ends in ROLLBACK.
+bash "$repo_root/scripts/fmv2-assemble-release.sh" >"$w/candidate.sql"
+if ! "${local_psql[@]}" -v ON_ERROR_STOP=1 -v VERBOSITY=verbose <"$w/candidate.sql" >"$w/candidate.log" 2>&1; then
+  echo 'Restored-baseline release rehearsal failed.'
+  python3 - "$w/candidate.log" <<'PY'
+import re,sys
+s=open(sys.argv[1],errors='replace').read()
+for code in re.findall(r'ERROR:\s+([0-9A-Z]{5}):',s): print('Candidate diagnostic SQLSTATE',code)
+PY
+  exit 1
+fi
+grep -q 'FMV2 release candidate postflight passed' "$w/candidate.log"
+test "$("${local_psql[@]}" -Atc "SELECT to_regclass('public.payment_methods') IS NULL AND (SELECT count(*) FROM public.payments)=5 AND (SELECT count(*) FROM public.cash_boxes)=3")" = t
+echo 'PASS actual restored-baseline release candidate and rollback'
+ "$w/copy-counts.log"
+echo 'PASS all archive COPY row counts'
 # Review-only release rehearsal on restored baseline; assembler ends in ROLLBACK.
 bash "$repo_root/scripts/fmv2-assemble-release.sh" >"$w/candidate.sql"
 if ! "${local_psql[@]}" -v ON_ERROR_STOP=1 -v VERBOSITY=verbose <"$w/candidate.sql" >"$w/candidate.log" 2>&1; then
