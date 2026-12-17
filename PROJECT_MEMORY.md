@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-003 | P01 in progress; pre-launch demo-data policy clarified.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-004 | P01 in progress; P02 database prototype and cleanup runbook drafted.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -55,7 +55,7 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | Phase | Work and exit gate | Status |
 |---|---|---|
 | P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — source and live catalog verified; backup/staging, fresh tests and hosting verification pending |
-| P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | NOT STARTED |
+| P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | DRAFT — prototype/design only; P01 and rehearsal gates pending |
 | P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | NOT STARTED |
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | NOT STARTED |
 | P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | NOT STARTED |
@@ -92,17 +92,15 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-003
-- 2026-12-17: Supabase connected. TrainerPro identity verified, ACTIVE_HEALTHY; PostgreSQL 17. P01 IN PROGRESS, completed phases 0/7.
-- Active branch: feature/financial-management-v2; main remains protected. PR #5 is open and main merge may trigger Cloudflare preview deployment.
-- [P01 source baseline](docs/FMV2_P01_BASELINE.md) (historical FMV2-001); [live catalog report](docs/FMV2_P01_LIVE_CATALOG.md) (commit 80824e6e308b70606d2243b7649d59deb8355cef) supersedes old live-access blocker.
-- Live schema and migration ledger inspected read-only: no payment_methods table, legacy payment text, all relevant ledger protections enabled, old boxes referenced. Four migration ledger versions only; no replay/reset.
-- New least-privilege finding: unexpected anon EXECUTE on four-argument rbac_list_payments_v2; not a proven leak. Review and remediate in P02 with role tests.
-- Existing staging inactive, no development branches returned. Local clone still blocked by DNS, confirmed exit 128. No fresh tests, backup, hosted writes or deployment.
-- FM-D12–14 remain in effect. FM-D15 is superseded regarding the need to preserve demo balances by FM-D18 (user confirmed pre-launch, no real transactions). FM-D16 review excess anon grant. FM-D17 additive migration on verified catalog and tested staging.
-- Proposed clean-start scope: remove or isolate obsolete test financial movements and legacy treasury configuration through a reviewed one-time maintenance procedure, then seed only the two requested active boxes with zero opening balances and the five methods. Retain course/student/enrollment setup by default; only modify test records as needed for consistent accounting. Preserve authentication, admin/RBAC, branding, notification settings and unrelated tables. Do not use blanket database reset, disable normal protections permanently, or generate false offsetting financial history just to carry fictitious balances forward. Exact cleanup SQL, dependencies, notification side effects and rollback must be reviewed before execution.
-- Next exact step: establish verified backup/restore or usable isolated staging and fresh baseline tests/hosting check; draft P02 schema, permission design and scoped pre-launch cleanup/seed from verified catalog. User authorizes modifying demo data in principle; exact hosted cleanup/migration must follow reviewed scope, tests and repository execution controls.
-- No application code or database mutations performed.
+## 7. Latest checkpoint — FMV2-004
+- 2026-12-17: P01 IN PROGRESS, completed phases 0/7. P02 design/prototype drafted, not applied or tested.
+- Active branch feature/financial-management-v2; main protected, PR #5 open. No application deployment or hosted data/schema writes.
+- [P01 source baseline](docs/FMV2_P01_BASELINE.md), [live catalog](docs/FMV2_P01_LIVE_CATALOG.md) and [P02 database design + cleanup runbook](docs/FMV2_P02_DATABASE_DESIGN.md) (46b8be3f903370888bb6287d7d133f58563ecc9d).
+- [P02 SQL prototype](docs/fmv2-drafts/P02_schema_prototype.sql) (5d240e73403f35b2a93bf2c115883e12e9f55460) contains payment_methods table, immutable payment identity, independent dashboard aggregates, dynamic method list and server-side payment v3 with retry ID. Defaults to ROLLBACK; not a migration or executable release. No DB rehearsal yet.
+- FM-D18 confirmed: current platform pre-launch, no real financial activity, no need to carry fictitious balances. Clean-start plan preserves Auth/admins/RBAC/settings and course/student/enrollment setup by default.
+- Proposed FM-D19–23: stable method identity, separate operational/finance dashboard permissions and active enrollment scope, server-side routing/idempotency, permission-checked cash-box management, scoped one-time demo cleanup. See P02 design; management RPCs, audit, seed, cutover and tests pending.
+- Live function/column and permission inventory reviewed read-only. No local PostgreSQL/Supabase CLI, GitHub DNS still blocked; existing staging inactive, backup/restore unverified. Existing least-privilege finding remains open.
+- Next exact step: establish usable staging or verified backup and fresh checks, then complete management/audit/seed/cutover SQL and rehearsals. No hosted writes before tested final migration and authorization.
 
 ## 8. Progress and decision log
 | Date | ID | Event |
@@ -115,6 +113,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-002 | Connected Supabase; read-only live schema, constraints, grants, triggers, migration ledger and legacy dependencies verified; security finding documented; backup/staging and fresh tests pending. |
 
 | 2026-12-17 | FMV2-003 / FM-D18 | User explicitly confirmed no real transactions; platform not launched; all existing values are demo and may be modified. Updated clean-start design; no DB mutations or new tests. |
+
+| 2026-12-17 | FMV2-004 | Reviewed live function definitions and permission catalog; saved P02 SQL prototype and cleanup runbook; no hosted writes, no rehearsal; P01 open. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
