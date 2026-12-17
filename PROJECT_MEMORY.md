@@ -2,6 +2,8 @@
 Living handoff and execution ledger | Updated 2026-12-17 | FMV2-000 | Planning approved; implementation not started.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
+**Continuation pointer (2026-12-17):** The active development branch is [`feature/financial-management-v2`](https://github.com/Ahmed77khaled/elmasry-academy-lms/tree/feature/financial-management-v2). Its [PROJECT_MEMORY.md](https://github.com/Ahmed77khaled/elmasry-academy-lms/blob/feature/financial-management-v2/PROJECT_MEMORY.md) contains the newer FMV2-001 checkpoint. Read that branch for current progress; the remainder of this file is the original FMV2-000 baseline. PR #5 remains open to avoid triggering unapproved preview deployment.
+
 ## 0. Resume prompt
 اشتغل معايا كـ Senior Full-Stack Engineer وSupabase/PostgreSQL Architect وQA Lead على الريبو اللي هبعته. اقرأ PROJECT_MEMORY.md من main أولًا، ولو مش موجود افتحه من فرع docs/project-memory-fmv2. اقرأ AGENTS.md وPROJECT_CONTEXT.md وREADME.md وdocs/MASTER_AI_PROJECT_PROMPT_AND_ROADMAP.md، وافحص آخر commits والفروع والـ PRs والملفات المرتبطة بالمرحلة الحالية. حدد آخر مرحلة مكتملة بالأدلة، الحالية، والخطوة التالية والعوائق. لو طلبت تنفيذ، كمل فعليًا من آخر نقطة موثقة، اختبر ووثق كل تغيير وحدث PROJECT_MEMORY.md قبل نهاية كل جلسة وقبل الانتقال لمرحلة جديدة. لو طلبت مراجعة أو تخطيط فقط، متعدلش الكود. حافظ على التصميم والأمان والصلاحيات والعملات المستقلة، ولا تبدأ من الصفر أو تكرر مرحلة مكتملة بدون سبب موثق. البيانات تجريبية ومسموح إعادة تنظيمها عند الحاجة، لكن لا تنفذ SQL مستضاف أو حذف بيانات حية أو commit/push/deploy بدون الموافقة الصريحة المناسبة وتعليمات AGENTS.md. لا تخترع نتائج أو تدعي تنفيذًا لم يحصل. لو الوصول ناقص وضح العائق. كلمني بالمصري الواضح.
 
