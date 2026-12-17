@@ -99,5 +99,21 @@ try{
   await p.getByText('أورانج كاش المصري',{exact:true}).waitFor();
   assert.equal(await p.getByText('أورانج نقدًا المصري',{exact:true}).count(),0);
  });
- console.log('FMV2 BROWSER PASS '+passed+'/9');
+ await scenario('safe-removal-ui','view=boxes',async p=>{
+  await p.getByRole('heading',{name:'Fixture wallet',exact:true}).waitFor();
+  assert.equal(await p.locator('button[title="Permanently delete cash box"]').count(),1);
+  await p.locator('button[title="Permanently delete cash box"]').click();
+  await p.getByRole('dialog').getByRole('button',{name:'Delete permanently',exact:true}).click();
+  await p.getByRole('heading',{name:'Archived fixture',exact:true}).waitFor({state:'detached'});
+  const card=p.locator('article').filter({has:p.getByRole('heading',{name:'Fixture wallet',exact:true})});
+  await card.getByRole('button',{name:'Edit',exact:true}).click();
+  await p.getByRole('dialog').locator('input[type=checkbox]').uncheck();
+  await p.getByRole('dialog').locator('button[type=submit]').click();
+  await card.getByRole('button',{name:'Delete permanently',exact:true}).click();
+  await p.getByRole('dialog').getByRole('button',{name:'Delete permanently',exact:true}).click();
+  await p.getByRole('heading',{name:'Fixture wallet',exact:true}).waitFor({state:'detached'});
+  assert.equal((await rpcCalls(p,'rbac_fmv2_delete_cash_box')).length,1);
+  assert.equal((await rpcCalls(p,'rbac_fmv2_delete_method')).length,1);
+ });
+ console.log('FMV2 BROWSER PASS '+passed+'/10');
 }finally{await browser.close();}
