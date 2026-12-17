@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-016 | Staging restoration accepted; committed rehearsal and concurrency 3/3 passed.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-017 | Staging active; schema and security drift identified.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -54,7 +54,7 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 ## 4. Approved roadmap and phase ledger
 | Phase | Work and exit gate | Status |
 |---|---|---|
-| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — staging restore accepted (COMING_UP); backup and schema parity pending |
+| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — staging active; schema drift identified, backup pending |
 | P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | SYNTHETIC COMMITTED REHEARSAL PASS — payment request concurrency 3/3; real-schema and cleanup gates pending |
 | P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | IN PROGRESS — edit/archive/restore UI compiled; browser checks pending |
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | IN PROGRESS — management UI implemented, CI passed; browser checks pending |
@@ -92,7 +92,14 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-016
+## 7. Latest checkpoint — FMV2-017
+- Staging ACTIVE_HEALTHY. Read-only parity: 15/14 selected tables, 134/130 columns, 71/68 constraints, 64/64 routines with differing fingerprints; 8 policies and 13 triggers matching. Missing academy_branding, staging migration ledger and listed public tables empty.
+- Eight staging tables RLS disabled; effective direct table SELECT/INSERT/UPDATE/DELETE denied to anon/authenticated on both environments. No verified direct exposure. Production all 17 public tables RLS enabled. Review column/routine grants.
+- Production movement immutability confirmed; demo counts 5/2/2, zero opening balances, no incoming movement FK or TRUNCATE trigger found. No cleanup applied; backup unverified.
+- FM-D45: refuse final migration until staging parity and backup gates. [Report](docs/FMV2_017_STAGING_VALIDATION_REPORT.md), [parity query](supabase/verification/fmv2_schema_parity_readonly.sql).
+- Next FMV2-018: reviewed staging parity patch, secure backup/restore verification, guarded cleanup rehearsal against real schema. P01/P02/P07 open. No hosted SQL mutation, main merge or deployment.
+
+### Previous checkpoint — FMV2-016
 - Confirmed organization Free plan and existing trainerpro-phase0-staging INACTIVE; restore_project returned success=true under continuation approval. Last observed COMING_UP; no DB query or migration to staging yet. No new project, paid plan upgrade or production restore. Billing not independently verified beyond plan and existing project restore. TrainerPro unchanged. Staging restoration is not a current production backup.
 - Commit 7b48000cd63b26d6d5233c952328800404a086a7 adds committed release rehearsal, postflight and independent-session payment concurrency scripts guarded to loopback synthetic fmv2_ci only. [SQL CI 49995830926](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995830926), job 154110123667, completed success, 9/9 workflow steps, 12 named rollback blocks, committed postflight and concurrency 3/3 verified in logs.
 - FM-D43 restore existing free staging without upgrade; FM-D44 committed synthetic rehearsal and independent sessions before release. [Report](docs/FMV2_016_RELEASE_READINESS_REPORT.md).
@@ -192,6 +199,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-015 / FM-D41–42 | Same-tab payment recovery and server seal implemented; SQL 12 assertion blocks, browser 12/12, frontend CI passed. Backup/staging remain open; no hosted changes. |
 
 | 2026-12-17 | FMV2-016 / FM-D43–44 | Existing free staging restore accepted (COMING_UP); committed synthetic release and independent payment concurrency 3/3 passed. No TrainerPro changes. |
+
+| 2026-12-17 | FMV2-017 / FM-D45 | Staging active, read-only parity/security drift identified, backup pending; no hosted writes. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
