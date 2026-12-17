@@ -37,10 +37,23 @@ done
 test "$(docker inspect --format '{{len .NetworkSettings.Networks}}' "$db_container")" = 0
 echo 'PASS local database network isolation'
 # Copy files only into local container; no SQL text or raw error messages printed.
-for f in roles.sql schema.sql data.sql; do docker cp "$w/$f" "$db_container:/tmp/fmv2-$f"; done
-if ! docker exec -u postgres "$db_container" psql -X -U postgres -d postgres --single-transaction -v ON_ERROR_STOP=1 -f /tmp/fmv2-roles.sql -f /tmp/fmv2-schema.sql -c 'SET session_replication_role=replica' -f /tmp/fmv2-data.sql >"$w/restore.log" 2>&1; then
+for f in roles.sql schema.sql data.sql; do
+  docker cp "$w/$f" "$db_container:/tmp/fmv2-$f"
+  docker exec -u root "$db_container" chown postgres:postgres "/tmp/fmv2-$f"
+  docker exec -u root "$db_container" chmod 600 "/tmp/fmv2-$f"
+  docker exec -u postgres "$db_container" test -r "/tmp/fmv2-$f"
+done
+if ! docker exec -u postgres "$db_container" psql -X -U postgres -d postgres --single-transaction -v ON_ERROR_STOP=1 -v VERBOSITY=verbose -f /tmp/fmv2-roles.sql -f /tmp/fmv2-schema.sql -c 'SET session_replication_role=replica' -f /tmp/fmv2-data.sql >"$w/restore.log" 2>&1; then
   # Report only SQLSTATE, if present, never raw data, SQL, identifiers or credentials.
   echo 'Actual archive restore failed; no production changes.'
+  python3 - "$w/restore.log" <<'PY'
+import re,sys
+s=open(sys.argv[1],errors='replace').read()
+for m in re.finditer(r'(?:fmv2-(roles|schema|data)\.sql:(\d+):\s*)?ERROR:\s+([0-9A-Z]{5}):',s):
+    print('Restore diagnostic:',m.group(1) or 'unknown-stage',m.group(2) or 'unknown-line','SQLSTATE',m.group(3))
+for label,pattern in [('file permissions','Permission denied'),('local authentication','password authentication failed'),('missing file','No such file or directory'),('local connection','connection to server')]:
+    if pattern in s: print('Restore diagnostic category:',label)
+PY
   exit 1
 fi
 docker exec -u postgres "$db_container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -At <<'SQL' >"$w/check.log" 2>&1
