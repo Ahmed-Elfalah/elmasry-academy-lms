@@ -1,0 +1,117 @@
+# PROJECT MEMORY — Elmasry Academy LMS
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-000 | Planning approved; implementation not started.
+Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
+
+## 0. Resume prompt
+اشتغل معايا كـ Senior Full-Stack Engineer وSupabase/PostgreSQL Architect وQA Lead على الريبو اللي هبعته. اقرأ PROJECT_MEMORY.md من main أولًا، ولو مش موجود افتحه من فرع docs/project-memory-fmv2. اقرأ AGENTS.md وPROJECT_CONTEXT.md وREADME.md وdocs/MASTER_AI_PROJECT_PROMPT_AND_ROADMAP.md، وافحص آخر commits والفروع والـ PRs والملفات المرتبطة بالمرحلة الحالية. حدد آخر مرحلة مكتملة بالأدلة، الحالية، والخطوة التالية والعوائق. لو طلبت تنفيذ، كمل فعليًا من آخر نقطة موثقة، اختبر ووثق كل تغيير وحدث PROJECT_MEMORY.md قبل نهاية كل جلسة وقبل الانتقال لمرحلة جديدة. لو طلبت مراجعة أو تخطيط فقط، متعدلش الكود. حافظ على التصميم والأمان والصلاحيات والعملات المستقلة، ولا تبدأ من الصفر أو تكرر مرحلة مكتملة بدون سبب موثق. البيانات تجريبية ومسموح إعادة تنظيمها عند الحاجة، لكن لا تنفذ SQL مستضاف أو حذف بيانات حية أو commit/push/deploy بدون الموافقة الصريحة المناسبة وتعليمات AGENTS.md. لا تخترع نتائج أو تدعي تنفيذًا لم يحصل. لو الوصول ناقص وضح العائق. كلمني بالمصري الواضح.
+
+## 1. Project identity and source-of-truth hierarchy
+- Elmasry Academy LMS / TrainerPro: cloud training management and finance system; React 18, TypeScript, Vite, Tailwind CSS, Supabase PostgreSQL, useQuery, Lucide, existing Obsidian theme, Arabic RTL + English localization.
+- Keep independent EGP/USD ledgers and amounts. Preserve audited immutable financial operations and permission-checked RPCs/RBAC.
+- Read [AGENTS.md](AGENTS.md) for binding workflow/security rules, [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for history, [README.md](README.md) for schema warnings, [previous master roadmap](docs/MASTER_AI_PROJECT_PROMPT_AND_ROADMAP.md) for earlier requirements. Preserve all earlier docs; this file is the current FMV2 requirements and status ledger, not a replacement for the actual code and verified database.
+- Earlier documentation has dated/inconsistent hosting and version claims; verify current package.json, CI, deployment and database before relying on them.
+- Public repository: never include credentials, tokens, student/admin records, actual private financial amounts, contact details, backup contents or secrets in this file.
+
+## 2. Approved decisions — Financial Management V2 (2026-12-17)
+| ID | Decision |
+|---|---|
+| FM-D01 | Main dashboard: number of active registered students per active course (CMA, System, and dynamically added courses). |
+| FM-D02 | Each active course has independent financial card/icon with agreed total, collected, remaining; suggested collection ratio. No hard-coded course list. |
+| FM-D03 | Start with exactly two active cash boxes: خزنة المصري and خزنة يحيى. Additional boxes from UI without code. |
+| FM-D04 | Create/edit name and owner/archive/restore boxes from UI; retain transfer and ledger. Rename must not change ID or balance. |
+| FM-D05 | Initial five payment methods and automatic routing below. |
+| FM-D06 | Add/edit/assign/archive/restore methods from UI; persist in database, not frontend static options. |
+| FM-D07 | Current data is demo/test; cleanup and reorganization allowed in principle. Preserve admins/auth/config unless separately approved. No indiscriminate hosted reset or bypass of explicit execution approval. |
+| FM-D08 | Seven-phase plan, isolated feature branch, backup, verification and documentation per phase. |
+| FM-D09 | Retain RBAC, audit, reversals/void semantics, separate currencies and existing visual identity. |
+| FM-D10 | Aggregate metrics in database, fix 500-record cap; distinguish unique students from course registrations. |
+| FM-D11 | Proposed safeguard: hard delete only genuinely unused empty boxes/methods through reviewed permission-checked endpoint if safe; otherwise archive. Existing database blocks cash-box hard DELETE; do not bypass ledger protection. |
+
+### Initial payment methods (approved)
+| Method | Cash box |
+|---|---|
+| إنستاباي المصري | خزنة المصري |
+| أورانج كاش المصري | خزنة المصري |
+| نقدًا — المصري | خزنة المصري |
+| فودافون كاش يحيى | خزنة يحيى |
+| نقدًا — يحيى | خزنة يحيى |
+
+First method was interpreted as InstaPay in the recap accepted by user. Cash boxes are accounting destinations, not individual payment channels. Selecting method automatically shows destination, read-only; backend enforces mapping. Archived box/method cannot receive new payments. Resolve dependencies/balances before archiving.
+
+## 3. Repository baseline (read-only review of main, 2026-12-17)
+- [DashboardPage.tsx](src/pages/DashboardPage.tsx): already computes active course enrollment counts and financials but shows combined finance card with small per-course paid/expected breakdown; courses/enrollments queries capped at 500. Need independent cards and permission-checked DB aggregation.
+- [CashBoxesPage.tsx](src/pages/CashBoxesPage.tsx): creation, archive, active/archived list, transfers, ledger already exist; rbac_list_cash_boxes_v2 and rbac_archive_cash_box; rename/restore UI not found.
+- [CashBoxForm.tsx](src/components/forms/CashBoxForm.tsx): create via rbac_create_cash_box_v2, transfer via rbac_transfer_between_boxes; no edit mode. Opening balance is protected.
+- [PaymentForm.tsx](src/components/forms/PaymentForm.tsx) and [QuickEnrollModal.tsx](src/components/forms/QuickEnrollModal.tsx): separate method and box selections; hard-coded Cash, Bank Transfer, Vodafone Cash, InstaPay; rbac_record_payment_v2.
+- [PaymentsPage.tsx](src/pages/PaymentsPage.tsx): static method display/filter options. Also inspect receipt, course/student details, ledger, dashboard transaction list, export, translations, audit and notifications.
+- [database.ts](src/types/database.ts): existing CashBox, Payment, EnrollmentBalance, CourseFinancialSummary, DashboardMetrics types.
+- [008 protection](supabase/migrations/202610210008_protect_cash_boxes_opening_balance.sql) prevents cash-box hard DELETE and protects identifiers/opening balances.
+- [RBAC write endpoints](supabase/migrations/20261021224905_rbac_permission_checked_write_endpoints.sql) include archive; [currency v2 migration](supabase/migrations/20261030130000_course_enrollment_currency_v2.sql) includes payment, list/create box, course financial summary endpoints. Verify actual live definitions first.
+- Historical migration mismatch: early files use id/cash_transfers while hosted schema uses cash_box_id/payment_id/cash_box_transfers; incomplete remote ledger. Do not run db reset/db push or replay old migrations on hosted DB. Build disposable/staging environment only from verified baseline.
+- Live DB schema, balances, methods, migration ledger and hosting not independently verified in this review.
+
+## 4. Approved roadmap and phase ledger
+| Phase | Work and exit gate | Status |
+|---|---|---|
+| P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | NOT STARTED |
+| P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | NOT STARTED |
+| P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | NOT STARTED |
+| P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | NOT STARTED |
+| P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | NOT STARTED |
+| P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | NOT STARTED |
+| P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | NOT STARTED |
+
+### Technical guardrails
+- Stable method ID/name/cash_box_id/active state/audit fields and suitable unique constraints; choose exact SQL after real catalog inspection. Use safe SECURITY DEFINER search_path, explicit permission checks and narrow grants. No direct financial table writes from UI.
+- Record original cash box and method identity plus historical label snapshot or equivalent immutable history. Changing a method mapping affects future payments only. Handle concurrent payment/archive/reassign, validation and duplicate-submit risks. Do not edit opening balance via rename.
+- Course total = agreed enrollment costs; collected = effective non-voided payments; remaining = positive unpaid balance per eligible enrollment. Distinguish overpayments if present. Decide and document Completed/Dropped treatment before implementation; use explicit status policy. Never derive course revenue from treasury balance or mix currencies. Academy overall distinct students counted once; same student in two courses counted once per applicable course. Collection ratio must handle zero denominator.
+- Preserve existing app design and bilingual support, permissions, loading/empty/error states, confirmations and accessible controls. No demo numbers in live UI.
+- AGENTS.md requires explicit approval before hosted SQL, migration application, deploy, commit/push. Offline/mocked tests only for notifications; do not send real Telegram or invitations during QA.
+
+## 5. Acceptance tests (all pending)
+- [ ] Two active boxes + five exact methods and mapping; legacy options not selectable.
+- [ ] Create third box, rename and owner edit without changing ID/balance.
+- [ ] Archive/restore; inactive destinations blocked; dependency/nonzero balance handling; unsafe deletion rejected.
+- [ ] Create/edit/reassign/archive/restore method; old transactions unaffected.
+- [ ] Normal and quick-enrollment payment using each method; correct course/student/box, receipt and ledger.
+- [ ] Unauthorized RPC, spoofed box, inactive method, invalid amount, concurrency and duplicate-submit checks.
+- [ ] Void/reversal, expenses, transfers, payment filters, Excel, receipts, audit regression.
+- [ ] CMA/System/new course, shared student, zero/partial/overpaid, active/completed/dropped, >500 enrollments, separate EGP/USD.
+- [ ] Owner vs restricted role, anonymous access denied.
+- [ ] Mobile/desktop, Arabic RTL/English, loading/error/empty states.
+- [ ] npm run typecheck; npm run lint; npm run build; npm run test:telegram (offline); record actual counts and exit codes.
+- [ ] Migration rehearsal on verified staging baseline, rollback and approved hosted pre/postflight.
+- [ ] Verified preview/release target only when authorized; no production-ready claim without evidence.
+
+## 6. Persistent handoff protocol
+1. Read this file + existing docs and inspect actual branch/commits/PRs and user request before starting. Never treat historical claims as verified current state.
+2. Give concise status with actual evidence, next phase and blockers. Execute only requested scope. Preserve unrelated changes.
+3. For each phase record decisions, file paths, branch/HEAD, exact tests/results, migration version, local/hosted distinction, rollback, next step. Mark COMPLETE only after exit gate verified.
+4. Distinguish LOCAL, COMMITTED, PUSHED, PREVIEW DEPLOYED, DB APPLIED and LIVE VERIFIED; no fabricated tests, SHAs or links.
+5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
+6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
+
+## 7. Latest checkpoint — FMV2-000
+- 2026-12-17: plan approved by user; existing data is demo.
+- Implementation 0/7, P01 NOT STARTED. Source review + documentation only.
+- Default main protected; documentation branch docs/project-memory-fmv2. Feature branch feature/financial-management-v2 proposed, not created by this session.
+- No FMV2 app code changes, hosted SQL, live data mutations, test run or explicit deployment performed.
+- Unknown: live catalog, cash-box actual balances, current hosting, backup/restore, exact safe deletion and enrollment status policy.
+- Next action upon user request to execute: P01 foundation/baseline, then update memory with actual evidence.
+
+## 8. Progress and decision log
+| Date | ID | Event |
+|---|---|---|
+| 2026-12-17 | FMV2-000 | Reviewed main source, approved seven-phase scope and demo data policy; P01 pending. |
+| 2026-12-17 | FMV2-DOC | Project memory and resume prompt prepared; main requires PR, documentation branch created. No app/DB modifications. |
+
+### Template for every subsequent checkpoint
+- Date / session / phase:
+- User request / decision IDs:
+- Starting and ending branch/HEAD:
+- Actual changed paths:
+- Migration/data operation, authorization and local vs hosted:
+- Verification commands / counts / outputs:
+- Real commit/PR/deployment links:
+- Risks, blockers, rollback:
+- Next exact step:
