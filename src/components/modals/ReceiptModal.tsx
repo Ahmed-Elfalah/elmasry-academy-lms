@@ -105,7 +105,7 @@ export function ReceiptModal({ open, onClose, payment }: ReceiptModalProps) {
 
             <div className="flex justify-between py-1.5 border-b border-gray-100">
               <span className="text-gray-500 font-medium">{translate("طريقة الدفع:")}</span>
-              <span className="font-semibold text-gray-800">{translate(METHOD_AR[payment.method] || payment.method)}</span>
+              <span className="font-semibold text-gray-800">{METHOD_AR[payment.method] ? translate(METHOD_AR[payment.method]) : (payment.method ?? '—')}</span>
             </div>
 
             {payment.cash_box_name && (

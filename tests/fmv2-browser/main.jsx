@@ -4,6 +4,7 @@ import {setActiveLocale} from '@/context/localeState';
 import {CashBoxesPage} from '@/pages/CashBoxesPage';
 import {DashboardPage} from '@/pages/DashboardPage';
 import {PaymentForm} from '@/components/forms/PaymentForm';
+import {ReceiptModal} from '@/components/modals/ReceiptModal';
 import {QuickEnrollModal} from '@/components/forms/QuickEnrollModal';
 import '../../src/index.css';
 const query=new URLSearchParams(location.search);
@@ -20,6 +21,7 @@ function Harness(){
  </nav><output data-testid="saved">{saved}</output>
  {view==='dashboard'&&<DashboardPage/>}{view==='boxes'&&<CashBoxesPage/>}
  {view==='payment'&&<PaymentForm open preselectedEnrollmentId="e1" onClose={()=>setView('dashboard')} onSaved={complete}/>}
+ {view==='receipt'&&<ReceiptModal open onClose={()=>setView('dashboard')} payment={{payment_id:'fixture',receipt_number:1,student_name:'Fixture student',course_name:'CMA',amount:50,currency:'EGP',payment_date:'2026-12-17',method:'أورانج كاش المصري',cash_box_name:'Fixture cash box'}}/>}
  {view==='quick'&&<QuickEnrollModal open preselectedCourseId="c2" preselectedStudentId="s1" onClose={()=>setView('dashboard')} onSaved={complete}/>}
  </main>;
 }

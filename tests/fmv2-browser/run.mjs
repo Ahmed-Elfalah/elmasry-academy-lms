@@ -95,5 +95,9 @@ try{
   const calls=await rpcCalls(p,'rbac_record_payment_v3');assert.equal(calls.length,2);assert.equal(calls[0].args.p_request_id,calls[1].args.p_request_id);
   assert.equal(await p.evaluate(()=>window.__fmv2.records.size),1);
  });
- console.log('FMV2 BROWSER PASS '+passed+'/8');
+ await scenario('receipt-custom-name','view=receipt&lang=ar',async p=>{
+  await p.getByText('أورانج كاش المصري',{exact:true}).waitFor();
+  assert.equal(await p.getByText('أورانج نقدًا المصري',{exact:true}).count(),0);
+ });
+ console.log('FMV2 BROWSER PASS '+passed+'/9');
 }finally{await browser.close();}
