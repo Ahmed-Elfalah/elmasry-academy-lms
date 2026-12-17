@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020H | Actual archive import and baseline checks passed; full verification retry.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020I | Actual backup restore and final rollback rehearsal passed; production release pending.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,11 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-020H
+## 7. Latest checkpoint — FMV2-020I
+- [Run 50017781556](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50017781556), job 154183178903, success 7/7 workflow steps. Verified all archive COPY counts and actual restored-baseline release candidate postflight/rollback including exact reviewed demo ID scope. FM-D55: restore/rehearsal gate passed. [Report](docs/FMV2_020F_RESTORE_REPORT.md).
+- Remaining: owner privately retain encrypted artifact before expiry; final production migration review, fresh read-only baseline, maintenance/dispatcher isolation, explicit production authorization, coordinated frontend cutover and actual hosted acceptance. No production mutation, main merge or deployment.
+
+### Previous checkpoint — FMV2-020H
 - Actual archive restore and baseline checks PASS in run 50017410172 job 154181947941 after local-only managed schema additive compatibility (83e110fce21b70be9bad1eccd28ecb66bfbc986b). Overall job failed on post-restore shell quoting; corrected in 04dfe2f6ecfb8dc502f52b5f3f6876c319ddcd34, [retry 50017781556](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50017781556). SQL contract run 50017410182 passed.
 - Exact demo identity scope guard in d4985b9864f31c1169ec32c3f304512afe3585a9, SHA256 fingerprints of approved row ID sets checked under locks, no raw IDs. FM-D54: preserve archive and align isolated managed schema, verify all COPY counts before rollback rehearsal. [Report](docs/FMV2_020F_RESTORE_REPORT.md).
 - No hosted production modifications or deployment. Full COPY verification and release rehearsal not yet confirmed. Owner private retention of encrypted artifact required before expiry; coordinate final migration and hosted acceptance afterward.
