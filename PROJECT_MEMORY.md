@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-008 | Expanded SQL cutover and protection rehearsal passed.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-009 | Cash box UI foundation and isolated cleanup tests passed.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -56,7 +56,7 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 |---|---|---|
 | P01 Foundation | Inspect branch/HEAD/CI/working tree, dependencies, authorized read-only live schema/ledger, backup/restore plan, isolated feature/financial-management-v2 branch and baseline report. | IN PROGRESS — source/live catalog and frontend baseline verified; backup/staging and hosting verification pending |
 | P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | SYNTHETIC CONTRACT AND CUTOVER PASS — real-schema/cleanup/concurrency gates pending |
-| P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | NOT STARTED |
+| P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | IN PROGRESS — edit/archive/restore UI compiled; browser checks pending |
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | NOT STARTED |
 | P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | NOT STARTED |
 | P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | NOT STARTED |
@@ -92,7 +92,13 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-008
+## 7. Latest checkpoint — FMV2-009
+- Cash box edit, archive and restore UI implemented on development branch. Existing creation, transfer and ledger retained.
+- Tested commit 221f98b4056ea1968baaeeeafdb661314e8690fe. Frontend run 49988717026 passed (10/10 steps, Telegram 12/12); SQL run 49988716985 passed (7/7 steps, eight assertion blocks, rollback verified). Synthetic cleanup only.
+- [Detailed FMV2-009 report](docs/FMV2_009_CLEAN_START_UI_REPORT.md).
+- P01/P02 remain open; P03 started. No hosted database changes or deployment. Backup/staging, final migration, browser and actual concurrency checks remain pending. Next: P04 payment method management UI.
+
+### Previous checkpoint — FMV2-008
 - 2026-12-17: P01 IN PROGRESS; P02 expanded disposable PostgreSQL rehearsal PASS; completed phases 0/7. Branch feature/financial-management-v2. No hosted changes or deployment.
 - Prior verified [SQL run 49986755416](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49986755416), [frontend baseline 49987138466](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49987138466), 10/10 workflow steps, Telegram 12/12. Existing UI baseline only. [P01 frontend report](docs/FMV2_P01_FRONTEND_BASELINE_REPORT.md).
 - [P02 design](docs/FMV2_P02_DATABASE_DESIGN.md), [live catalog](docs/FMV2_P01_LIVE_CATALOG.md), [cutover review](docs/FMV2_P02_CUTOVER_REVIEW.md), [schema](docs/fmv2-drafts/P02_schema_prototype.sql), [management](docs/fmv2-drafts/P02_management_prototype.sql), [seed](docs/fmv2-drafts/P02_seed_and_assertions.sql), [cutover](docs/fmv2-drafts/P02_cutover_prototype.sql).
@@ -124,6 +130,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-007 / FM-D27–29 | Verified frontend baseline CI 49987138466 (10/10 steps, 12/12 Telegram); inspected live legacy financial RPCs read-only; saved guarded untested cutover draft and report. No hosted changes. |
 
 | 2026-12-17 | FMV2-008 / FM-D30–31 | Expanded disposable SQL CI passed (run 49988058824); cutover guards, USD immutability and archived-box void behavior verified with synthetic fixtures. Read-only cleanup metadata inspected. No hosted writes. |
+
+| 2026-12-17 | FMV2-009 / FM-D32–33 | Cash box UI foundation and synthetic cleanup rehearsal passed CI; see FMV2-009 report. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
