@@ -16,6 +16,7 @@ interface SearchableSelectProps {
   placeholder: string;
   searchPlaceholder: string;
   emptyMessage: string;
+  noResultsMessage?: string;
   disabled?: boolean;
   required?: boolean;
   hint?: string;
@@ -23,7 +24,7 @@ interface SearchableSelectProps {
 
 export function SearchableSelect({
   label, value, onChange, options, placeholder, searchPlaceholder,
-  emptyMessage, disabled = false, required = false, hint,
+  emptyMessage, noResultsMessage, disabled = false, required = false, hint,
 }: SearchableSelectProps) {
   const generatedId = useId().replace(/:/g, '');
   const rootRef = useRef<HTMLDivElement>(null);
@@ -148,7 +149,9 @@ export function SearchableSelect({
               />
             </div>
             <div ref={listRef} id={listId} role="listbox" aria-label={label} className="max-h-56 overflow-y-auto">
-              {filtered.length > 0 ? filtered.map((option, index) => (
+              {options.length === 0 ? (
+                <p role="status" className="px-3 py-3 text-center text-xs text-obsidian-300">{emptyMessage}</p>
+              ) : filtered.length > 0 ? filtered.map((option, index) => (
                 <button
                   key={option.value}
                   type="button"
@@ -162,7 +165,7 @@ export function SearchableSelect({
                   {option.value === value && <Check size={16} className="shrink-0 text-emerald-light" />}
                 </button>
               )) : (
-                <p role="status" className="px-3 py-3 text-center text-xs text-obsidian-300">{emptyMessage}</p>
+                <p role="status" className="px-3 py-3 text-center text-xs text-obsidian-300">{noResultsMessage ?? emptyMessage}</p>
               )}
             </div>
           </div>

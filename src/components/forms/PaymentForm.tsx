@@ -174,6 +174,7 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
             placeholder={selectedStudentId ? translate('-- اختر اسم الكورس --') : translate('اختر الطالب أولاً')}
             searchPlaceholder={translate('ابحث عن اسم الكورس...')}
             emptyMessage={translate('لا توجد كورسات مسجلة لهذا الطالب.')}
+            noResultsMessage={translate('لا توجد نتائج مطابقة.')}
             disabled={!selectedStudentId || studentEnrollments.length === 0}
             required
             hint={selectedStudentId && studentEnrollments.length > 0
