@@ -1,1 +1,2 @@
 FMV2-020C — Owner authorized encrypted TrainerPro logical backup, 2026-12-17. Owner confirmed no platform users or data edits. Export only; no deletion, migration, or deployment.
+Retry after owner updated raw password environment secret; 2026-12-17. Export only.
