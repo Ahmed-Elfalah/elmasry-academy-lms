@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-022 | Live database and existing Preview release verified; owner browser acceptance outstanding.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-023 | Searchable payment selectors and per-active-course dashboard refinement implemented; CI 15/15; merge/deploy pending.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -58,8 +58,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | P02 Database | Reviewed compatible migration, payment_methods stable IDs and box FK, secure versioned RPC/RBAC/audit, validation/locking, server course aggregation, demo seed/cleanup plan, pre/postflight and rollback tests. | COMPLETE — approved migration 20261217093245 applied and postflight verified |
 | P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | DEPLOYED — isolated browser tests and live seed verified |
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | DEPLOYED — five routes verified live; isolated management tests passed |
-| P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | DEPLOYED — isolated contract/browser tests passed; no live test payment |
-| P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | DEPLOYED — isolated dashboard tests passed; live RPC returns zero Active courses correctly |
+| P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | FOLLOW-UP BRANCH — searchable student/course dropdowns, all enrollment pages loaded; browser 15/15; merge/deploy pending |
+| P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | FOLLOW-UP BRANCH — per-course breakdown foregrounded; expected/paid/remaining retained by currency; browser 15/15; merge/deploy pending |
 | P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | RELEASE VERIFIED — main merged and Preview deployed; owner authenticated browser smoke test outstanding |
 
 ### Technical guardrails
@@ -92,7 +92,18 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-022
+## 7. Latest checkpoint — FMV2-023
+- User supplied payment-modal and dashboard screenshots and requested two searchable, selection-only fields: student first, then course; plus a clear per-active-course student and lifetime course-fee summary.
+- Branch `feature/fmv2-searchable-payment-dashboard`, HEAD `0614799bb2304be992e6f57a988d0f7fe801773a`. No database migration, live data mutation, payment write, merge or deployment in this follow-up.
+- PaymentForm now uses two accessible searchable dropdowns. Student selection is from existing enrollments only; course options are restricted to the selected student's enrollments. Changing student clears the course, requiring explicit selection. Search is inside the dropdown; free-text values cannot be submitted. Keyboard navigation, Escape, outside click, empty/no-match states and RTL/mobile covered.
+- PaymentForm loads all enrollment rows through `rbac_list_enrollments_v2` in 500-row pages, avoiding the former first-page-only cap. Browser fixture with 501 enrollments verified offsets 0 and 500 and selection of the last-page student.
+- Dashboard course breakdown moved above general KPIs. Each active course card shows distinct enrolled students and agreed total / paid / remaining, EGP and USD separately. Overall academy unique-student total remains separate and counted once; a student enrolled in multiple courses counts once in each relevant course card. Labels clarified to “Paid”.
+- [Frontend CI 50163793329](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50163793329) succeeded: typecheck, lint, Telegram tests and build. One pre-existing Fast Refresh warning remains in `src/components/PaymentRecoveryDialog.tsx` line 8; zero lint errors.
+- [Isolated Chromium QA 50163793349](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50163793349) passed 15/15, including owner/operational/finance-only dashboard permissions, course totals, desktop/mobile RTL selectors, 501-row pagination, payment retry/recovery, cash-box/method workflows, receipts and safe-removal regressions. No external network calls in browser fixture.
+- Last read-only live state had zero active courses (one Upcoming, one Closed); no course status changed. Thus course cards will show the no-active-courses state until a course is Active. No hosted data was altered.
+- FM-D58: explicit student then course selection; all enrollment pages searchable; per-active-course totals prominent; preserve overall unique academy count. Next: review PR and obtain approval before merging/deploying to existing Preview. No live smoke-test payment.
+
+### Previous checkpoint — FMV2-022
 - Owner-approved release merged through [PR #6](https://github.com/Ahmed77khaled/elmasry-academy-lms/pull/6), merge commit 26e831820244b19b9832e39284cf717abb332d50.
 - [Cloudflare deployment run 50021857428](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50021857428) succeeded: install, type-check, lint, notification tests, build and deploy. Existing active site: https://preview.elmasry-academy-lms.pages.dev/ ; immutable deployment: https://64afcca8.elmasry-academy-lms.pages.dev/. No new domain, Auth redirect or hosting configuration changed. Existing workflow intentionally deploys the Preview alias, not the production alias.
 - [Telegram outbox contract run 50021857593](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50021857593) passed including migration contract and concurrent claims. Actual restore/rehearsal run 50017781556 passed 7/7.
@@ -288,6 +299,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-020B / FM-D50 | Encrypted GitHub Actions backup prepared and fixture export/restore/encryption passed. Production export skipped, owner environment secrets and restore gate pending. |
 
 | 2026-12-17 | FMV2-020C / FM-D51 | First authorized export failed before connection; raw password secret composition fix pushed. Owner secret update and verified export pending. |
+
+| 2026-12-17 | FMV2-023 / FM-D58 | Searchable student/course dropdowns, paginated enrollment choices, per-active-course dashboard prominence; frontend CI success and Chromium 15/15; feature branch only, no live data changes or deployment. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
