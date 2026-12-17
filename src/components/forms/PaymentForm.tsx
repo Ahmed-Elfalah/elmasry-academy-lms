@@ -1,9 +1,9 @@
 import { translate, translateTemplate } from '@/lib/translations';
 import { useState, useEffect, useRef } from 'react';
-import { Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Modal } from '@/components/ui/Modal';
 import { Input, Select, Textarea, FormActions } from '@/components/ui/Form';
+import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { Alert } from '@/components/ui/Alert';
 import { formatCurrency, todayISO } from '@/lib/format';
 import type { EnrollmentBalance, PaymentMethodOption } from '@/types/database';
@@ -26,8 +26,6 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
   const pending = useRef<PendingPayment | null>(null);
   const busy = useRef(false);
   const [selectedStudentId, setSelectedStudentId] = useState('');
-  const [studentSearch, setStudentSearch] = useState('');
-  const [courseSearch, setCourseSearch] = useState('');
   const [selectedEnrollment, setSelectedEnrollment] = useState(preselectedEnrollmentId ?? '');
   const [amount, setAmount] = useState('');
   const [paymentDate, setPaymentDate] = useState(todayISO());
@@ -45,8 +43,6 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
       setNotes('');
       const initialEnrId = preselectedEnrollmentId ?? '';
       setSelectedEnrollment(initialEnrId);
-      setStudentSearch('');
-      setCourseSearch('');
       setPaymentDate(todayISO());
       setMethod('');
       setMethods([]);
@@ -85,22 +81,25 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
     ).values()
   ).sort((a, b) => a.student_name.localeCompare(b.student_name, 'ar'));
 
-  const filteredStudents = studentSearch.trim()
-    ? studentsList.filter((s) =>
-        s.student_name.toLowerCase().includes(studentSearch.trim().toLowerCase())
-      )
-    : studentsList;
+  const studentOptions = studentsList.map((student) => ({
+    value: student.student_id,
+    label: student.student_name,
+    searchText: student.student_name,
+  }));
 
-  // Enrollments specific to the selected student
+  // Courses are selectable only from this student's existing enrollments.
   const studentEnrollments = selectedStudentId
-    ? enrollments.filter((e) => e.student_id === selectedStudentId)
+    ? enrollments.filter((enrollment) => enrollment.student_id === selectedStudentId)
     : [];
 
-  const filteredStudentEnrollments = courseSearch.trim()
-    ? studentEnrollments.filter((e) =>
-        e.course_name.toLowerCase().includes(courseSearch.trim().toLowerCase())
-      )
-    : studentEnrollments;
+  const courseOptions = studentEnrollments.map((enrollment) => ({
+    value: enrollment.enrollment_id,
+    label: translateTemplate('{course} (المتبقي: {amount})', {
+      course: enrollment.course_name,
+      amount: formatCurrency(enrollment.remaining_balance ?? 0, enrollment.agreed_currency ?? 'EGP'),
+    }),
+    searchText: enrollment.course_name,
+  }));
 
   const selectedEnr = enrollments.find((e) => e.enrollment_id === selectedEnrollment);
   const remaining = selectedEnr?.remaining_balance ?? 0;
@@ -161,96 +160,35 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
         {error && <Alert variant="error">{error}</Alert>}
 
         <fieldset disabled={saving} className="space-y-4">
-        {/* 2-Step Enrollment Selection: Student + Course */}
+        {/* Select the student first, then one of that student's enrolled courses. */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-obsidian-700/40 p-3 rounded-xl border border-obsidian-500/30">
-          {/* 1. Student Selection with Search */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-obsidian-100">
-                {translate("1. اسم الطالب")} <span className="text-rose-400">*</span>
-              </label>
-              {studentsList.length > 0 && (
-                <span className="text-[11px] text-obsidian-400">
-                  {studentsList.length} {translate("طالب متاح")}
-                </span>
-              )}
-            </div>
+          <SearchableSelect
+            label={translate('اسم الطالب')}
+            value={selectedStudentId}
+            onChange={handleStudentChange}
+            options={studentOptions}
+            placeholder={translate('-- اختر اسم الطالب --')}
+            searchPlaceholder={translate('ابحث عن اسم الطالب...')}
+            emptyMessage={translate('لا توجد نتائج مطابقة.')}
+            disabled={studentsList.length === 0}
+            required
+            hint={translateTemplate('عدد الطلاب المتاحين: {count}', { count: studentsList.length })}
+          />
 
-            <div className="relative">
-              <Search size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-obsidian-400 pointer-events-none" />
-              <input
-                type="text"
-                placeholder={translate("بحث سريع بالاسم...")}
-                value={studentSearch}
-                onChange={(e) => setStudentSearch(e.target.value)}
-                className="w-full bg-obsidian-800/90 border border-obsidian-500/40 rounded-lg pr-8 pl-2.5 py-1.5 text-xs text-white placeholder-obsidian-400 focus:outline-none focus:border-azure-brand transition-colors"
-              />
-            </div>
-
-            <Select
-              value={selectedStudentId}
-              onChange={(e) => handleStudentChange(e.target.value)}
-              options={[
-                { value: '', label: translate("-- اختر الطالب --") },
-                ...filteredStudents.map((s) => ({
-                  value: s.student_id,
-                  label: s.student_name,
-                })),
-              ]}
-              required
-            />
-          </div>
-
-          {/* 2. Course Selection */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-obsidian-100">
-                {translate("2. الدورة التدريبية")} <span className="text-rose-400">*</span>
-              </label>
-              {selectedStudentId && studentEnrollments.length > 0 && (
-                <span className="text-[11px] text-azure-brand font-medium">
-                  {studentEnrollments.length} {translate("دورة مسجلة")}
-                </span>
-              )}
-            </div>
-
-            {studentEnrollments.length > 2 && (
-              <div className="relative">
-                <Search size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-obsidian-400 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder={translate("بحث في دورات الطالب...")}
-                  value={courseSearch}
-                  onChange={(e) => setCourseSearch(e.target.value)}
-                  className="w-full bg-obsidian-800/90 border border-obsidian-500/40 rounded-lg pr-8 pl-2.5 py-1.5 text-xs text-white placeholder-obsidian-400 focus:outline-none focus:border-azure-brand transition-colors"
-                />
-              </div>
-            )}
-
-            <Select
-              value={selectedEnrollment}
-              onChange={(e) => setSelectedEnrollment(e.target.value)}
-              disabled={!selectedStudentId || studentEnrollments.length === 0}
-              options={[
-                {
-                  value: '',
-                  label: !selectedStudentId
-                    ? translate("-- اختر الطالب أولاً --")
-                    : studentEnrollments.length === 0
-                    ? translate("لا توجد دورات نشطة لهذا الطالب")
-                    : translate("-- اختر الدورة التدريبية --"),
-                },
-                ...filteredStudentEnrollments.map((e) => ({
-                  value: e.enrollment_id,
-                  label: translateTemplate('{course} (المتبقي: {amount})', {
-                    course: e.course_name,
-                    amount: formatCurrency(e.remaining_balance ?? 0, e.agreed_currency ?? 'EGP'),
-                  }),
-                })),
-              ]}
-              required
-            />
-          </div>
+          <SearchableSelect
+            label={translate('اسم الكورس')}
+            value={selectedEnrollment}
+            onChange={setSelectedEnrollment}
+            options={courseOptions}
+            placeholder={selectedStudentId ? translate('-- اختر اسم الكورس --') : translate('اختر الطالب أولاً')}
+            searchPlaceholder={translate('ابحث عن اسم الكورس...')}
+            emptyMessage={translate('لا توجد كورسات مسجلة لهذا الطالب.')}
+            disabled={!selectedStudentId || studentEnrollments.length === 0}
+            required
+            hint={selectedStudentId && studentEnrollments.length > 0
+              ? translateTemplate('عدد الكورسات المسجلة: {count}', { count: studentEnrollments.length })
+              : undefined}
+          />
         </div>
 
         {selectedEnr && (

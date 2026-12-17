@@ -257,11 +257,17 @@ export function DashboardPage() {
         </button>
       </div>
 
+      <CourseDashboardCards operational={courseOperational} finance={courseFinance}
+        canReadOperational={canReadOperational} canReadFinance={canReadFinance}
+        operationalLoading={courseOperationalLoading} financeLoading={courseFinanceLoading}
+        operationalError={courseOperationalError} financeError={courseFinanceError}
+        retryOperational={refetchCourseOperational} retryFinance={refetchCourseFinance}/>
+
       {/* General unique student and course metrics; not the sum of course registrations. */}
       {canReadOperational && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {metricsError ? <Alert variant="error">{translate('تعذر تحميل المؤشرات العامة.')} <button type="button" className="btn-secondary ms-2" onClick={refetchMetrics}>{translate('إعادة المحاولة')}</button></Alert> : [
-            { label: 'إجمالي الطلاب', value: metrics?.total_students, icon: Users, color: 'text-emerald-light' },
+            { label: 'إجمالي طلاب الأكاديمية', value: metrics?.total_students, icon: Users, color: 'text-emerald-light' },
             { label: 'الدورات النشطة', value: metrics?.active_courses, icon: BookOpen, color: 'text-azure-brand' },
           ].map(item => (
             <div key={item.label} className="card-surface p-4 lg:p-5">
@@ -275,11 +281,6 @@ export function DashboardPage() {
         </div>
       )}
 
-      <CourseDashboardCards operational={courseOperational} finance={courseFinance}
-        canReadOperational={canReadOperational} canReadFinance={canReadFinance}
-        operationalLoading={courseOperationalLoading} financeLoading={courseFinanceLoading}
-        operationalError={courseOperationalError} financeError={courseFinanceError}
-        retryOperational={refetchCourseOperational} retryFinance={refetchCourseFinance}/>
 
       {/* Cash Box Balances */}
       {canViewBoxes && activeBoxes.length > 0 && (

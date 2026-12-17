@@ -48,6 +48,33 @@ try{
   assert.equal(await p.locator('html').getAttribute('dir'),'rtl');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal page overflow');
  },{width:390,height:844});
+ await scenario('payment-searchable-student-course','view=payment&lang=en',async p=>{
+  const d=p.getByRole('dialog');
+  const student=d.getByRole('combobox',{name:'Student name'});
+  const course=d.getByRole('combobox',{name:'Course name'});
+  await student.waitFor();
+  assert.equal(await student.innerText(),'Fixture student');
+  await course.click();
+  assert.equal(await d.getByRole('option',{name:/CMA/}).count(),1);
+  assert.equal(await d.getByRole('option',{name:/System/}).count(),1);
+  const courseSearch=d.getByRole('searchbox',{name:'Search course name...'});
+  await courseSearch.fill('System');
+  assert.equal(await d.getByRole('option').count(),1);
+  await d.getByRole('option',{name:/System/}).click();
+  assert.match(await course.innerText(),/System/);
+  await student.click();
+  await d.getByRole('searchbox',{name:'Search student name...'}).fill('Second');
+  await d.getByRole('option',{name:'Second fixture student',exact:true}).click();
+  assert.equal(await student.innerText(),'Second fixture student');
+  await course.click();
+  assert.equal(await d.getByRole('option',{name:/CMA/}).count(),1);
+  assert.equal(await d.getByRole('option',{name:/System/}).count(),0);
+  await d.getByRole('searchbox',{name:'Search course name...'}).fill('not-a-course');
+  await d.getByText('No matching results.',{exact:true}).waitFor();
+  await d.getByRole('searchbox',{name:'Search course name...'}).press('Escape');
+  assert.match(await course.innerText(),/CMA/);
+  assert.equal(await d.locator('select').count(),1,'only the payment method remains a native select');
+ });
  await scenario('cashbox-and-method','view=boxes',async p=>{
   await p.getByRole('heading',{name:'Fixture wallet',exact:true}).waitFor();
   await p.locator('button[title="Edit cash box"]').first().click();
@@ -141,5 +168,5 @@ try{
   assert.equal(await p.evaluate(()=>sessionStorage.getItem('fmv2.pending-payment.v1')),null);
   await p.getByRole('button',{name:'Reviewed',exact:true}).click();
  });
- console.log('FMV2 BROWSER PASS '+passed+'/12');
+ console.log('FMV2 BROWSER PASS '+passed+'/13');
 }finally{await browser.close();}

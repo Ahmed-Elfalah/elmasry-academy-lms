@@ -5,9 +5,13 @@ const boxes = ['Masry fixture','Yahya fixture','Archived fixture'].map((name,i) 
  opening_balance:0,opening_balance_usd:0,total_payments_in:0,total_payments_in_usd:0,total_expenses_out:0,total_transfers_in:0,total_transfers_out:0,current_balance:0,current_balance_usd:0,
 }));
 const methods = [{payment_method_id:'m1',name:'Fixture wallet',cash_box_id:'b1',is_active:true},{payment_method_id:'m2',name:'Fixture cash',cash_box_id:'b2',is_active:true}];
-const students=[{student_id:'s1',name:'Fixture student'}];
+const students=[{student_id:'s1',name:'Fixture student'},{student_id:'s2',name:'Second fixture student'}];
 const courses=[{course_id:'c1',course_name:'CMA',availability_status:'Active',default_cost:1000,default_cost_usd:200},{course_id:'c2',course_name:'System',availability_status:'Active',default_cost:500,default_cost_usd:100}];
-const enrollments=[{enrollment_id:'e1',student_id:'s1',student_name:'Fixture student',course_id:'c1',course_name:'CMA',enrollment_status:'Active',agreed_cost:1000,agreed_currency:'EGP',total_paid:0,remaining_balance:1000}];
+const enrollments=[
+ {enrollment_id:'e1',student_id:'s1',student_name:'Fixture student',course_id:'c1',course_name:'CMA',enrollment_status:'Active',agreed_cost:1000,agreed_currency:'EGP',total_paid:0,remaining_balance:1000},
+ {enrollment_id:'e2',student_id:'s1',student_name:'Fixture student',course_id:'c2',course_name:'System',enrollment_status:'Active',agreed_cost:500,agreed_currency:'EGP',total_paid:100,remaining_balance:400},
+ {enrollment_id:'e3',student_id:'s2',student_name:'Second fixture student',course_id:'c1',course_name:'CMA',enrollment_status:'Active',agreed_cost:1000,agreed_currency:'EGP',total_paid:0,remaining_balance:1000},
+];
 const calls=[], records=new Map();
 let failOnce=new URLSearchParams(location.search).get('fail')==='1';
 const ok=data=>({data:structuredClone(data),error:null});
@@ -29,7 +33,7 @@ export const supabase={rpc:async (name,args={})=>{
  case 'rbac_list_enrollments_v2': return ok(enrollments);
  case 'rbac_list_courses_v2': return ok(courses);
  case 'rbac_list_students_v2': return ok(students);
- case 'rbac_enroll_student_v2': {const e={enrollment_id:'e2',student_id:args.p_student_id,course_id:args.p_course_id};enrollments.push(e);return ok([e]);}
+ case 'rbac_enroll_student_v2': {const e={enrollment_id:'e4',student_id:args.p_student_id,course_id:args.p_course_id};enrollments.push(e);return ok([e]);}
  case 'rbac_fmv2_reconcile_payment': {
   if(!auth.permissions.includes('finance.payments.record'))return err('Denied');
   const marker='fixture.server.outcome.'+args.p_request_id;
