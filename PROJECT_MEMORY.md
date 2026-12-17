@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-011 | Dynamic payment forms and history filter compiled; CI passed.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-012 | Course dashboard cards and aggregate integration compiled; CI passed.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -59,7 +59,7 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | P03 Cash boxes | Add/edit name/owner/archive/restore/safe unused-only removal, retain history and transfers, two initial active boxes, resolve legacy dependencies safely. | IN PROGRESS — edit/archive/restore UI compiled; browser checks pending |
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | IN PROGRESS — management UI implemented, CI passed; browser checks pending |
 | P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | IN PROGRESS — dynamic payment forms and history filter implemented; browser checks pending |
-| P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | NOT STARTED |
+| P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | IN PROGRESS — dynamic cards and permission-scoped aggregate RPC integration implemented; browser checks pending |
 | P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | NOT STARTED |
 
 ### Technical guardrails
@@ -92,7 +92,14 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-011
+## 7. Latest checkpoint — FMV2-012
+- P06 implementation: DashboardPage now uses separate operational and finance aggregate RPCs; CourseDashboardCards renders dynamic course cards by UUID with active enrollment counts, EGP/USD expected/collected/remaining, ratio and overpayment. General student count separate; cash box and recent transactions sections preserved.
+- Tested commit e29d5adea4b10c12eca7522158267c11b9919366. Frontend CI [49990853161](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49990853161) success, 10/10 steps, Telegram 12/12; typecheck/lint/build passed. No browser or hosted calls. Prior synthetic aggregate SQL verification remains applicable.
+- [FMV2-012 report](docs/FMV2_012_COURSE_DASHBOARD_REPORT.md), commit a0c9939806f8d05c1532cfe49f87ed8b238a55e2.
+- FM-D37: independent per-course cards with server aggregates, separate operational/finance permissions and currencies; failed queries show errors rather than fake zeros. Dashboard enrollment cap removed; very large course catalog/API row cap and recent transaction list cap remain separate concerns.
+- P01/P02 open; P03–P06 source implemented, acceptance pending. Next P07 integrated browser/mobile/role and workflow tests with isolated/mock backend, resolve backup/staging/final migration/cleanup/audit/concurrency/safe removal and payment recovery gates. No hosted data/schema changes, deploy, or main merge.
+
+### Previous checkpoint — FMV2-011
 - P05 source implementation: PaymentForm and QuickEnrollModal now load dynamic payment options and call rbac_record_payment_v3, with server-selected treasury and shared request UUID helper. Quick enrollment has a separate initial-payment retry screen after acknowledged enrollment. PaymentsPage filter based on loaded historical labels; custom names preserved in display/export.
 - Tested commit 42eea49c598823c141cd1df57a3e1f7355c7528a. Frontend CI [49990264708](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49990264708) success, 10/10 steps, Telegram 12/12; typecheck/lint/build passed. No browser or hosted calls.
 - [FMV2-011 report](docs/FMV2_011_PAYMENT_INTEGRATION_REPORT.md), commit f3f69a509295a4debf55442b5a2bf52935cf1831.
@@ -150,6 +157,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-010 / FM-D34 | Payment method management UI implemented and compiled; CI 49989523737 passed. See report; no hosted changes. |
 
 | 2026-12-17 | FMV2-011 / FM-D35–36 | Dynamic payment forms and history filter implemented; frontend CI 49990264708 passed. Session-scoped retry and partial enrollment recovery; no hosted changes. |
+
+| 2026-12-17 | FMV2-012 / FM-D37 | Course dashboard cards and server aggregate integration implemented; frontend CI 49990853161 passed. No hosted changes. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
