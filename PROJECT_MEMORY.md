@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-014 | Owner-only unused removal; SQL and browser 10/10 passed.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-015 | Payment reload recovery; SQL and browser 12/12 passed.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,13 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-014
+## 7. Latest checkpoint — FMV2-015
+- Implemented tab-scoped payment recovery (opaque request UUID only), server reconciliation and irreversible absent-request seal under shared advisory request lock. Normal and quick enrollment payment forms prompt review after reload/reopen; recorded/voided/sealed outcomes, no automatic resubmission. No sensitive payment payload stored. FM-D41 opaque token; FM-D42 server-authoritative reconciliation and seal.
+- Tested commit 08f28b4010bacfbb4836830b27f371fb186236f7. [SQL CI 49995041668](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995041668) success 12 named assertion blocks and rollback; [frontend CI 49995041726](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995041726) success 10/10 reported steps, Telegram 12/12, typecheck/lint/build; [browser CI 49995041721](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49995041721) success 12/12, including payment-reload-recovery and quick-reload-seal. Logs verified.
+- [FMV2-015 report](docs/FMV2_015_PAYMENT_RECOVERY_REPORT.md). sessionStorage scope is same tab, not cross-tab/device or guaranteed after closing browser; creation confirmation for student/enrollment still non-atomic. Multi-session concurrency and two payment-enabled actor tests, seal retention, real audit/trigger validation remain pending.
+- P01/P02/P07 remain open. Existing staging inactive (restore capability available, not executed), backup unverified. Next: verify actual backup, obtain approval to reactivate existing staging if billing acceptable, compare real schema/ledger/grants/triggers, rehearse reviewed migration and scoped cleanup, concurrent and integrated acceptance tests. No hosted database changes, main merge, paid resources or deployment.
+
+### Previous checkpoint — FMV2-014
 - Implemented owner-only permanent removal for archived zero-opening-balance cash boxes with no movement/method references and inactive methods never used by any payment, including voids. SQL guard retains identity, creator and opening balance protections; no trigger disabling. UI confirmation and error feedback. FM-D40: retain any historical/referenced item; archive/disable before removal.
 - Tested commit b2e88fdc9a2bb8065d4b94e24aa709880db5914f. [SQL CI 49992579996](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992579996) success, ten named assertion blocks and rollback verified; [frontend CI 49992580058](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992580058) success, Telegram 12/12, typecheck/lint/build; [browser regression 49992579988](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992579988) success 9/9. Added dedicated removal UI scenario in commit 039d2794c0f88ba0aac43647a56eab0d489701d0; [expanded browser run 49992707185](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49992707185) completed successfully, job 154099938455; logs confirm 10/10 including safe-removal-ui.
 - [FMV2-014 report](docs/FMV2_014_SAFE_REMOVAL_REPORT.md). Read-only Supabase inventory: TrainerPro active, old staging INACTIVE, no dev branches. Backup not verified; no restore or paid resources created.
@@ -176,6 +182,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-013 / FM-D38–39 | Isolated Chromium 9/9 and frontend CI passed; fixed preservation of custom receipt/student history labels. See QA report; no hosted changes. |
 
 | 2026-12-17 | FMV2-014 / FM-D40 | Safe unused-only deletion SQL/UI implemented, SQL 10 assertion blocks and frontend CI passed, browser regression 9/9. Expanded browser 10/10 passed; staging inactive. No hosted changes. |
+
+| 2026-12-17 | FMV2-015 / FM-D41–42 | Same-tab payment recovery and server seal implemented; SQL 12 assertion blocks, browser 12/12, frontend CI passed. Backup/staging remain open; no hosted changes. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
