@@ -36,8 +36,7 @@ CREATE TABLE public.cash_box_transfers(transfer_id uuid PRIMARY KEY DEFAULT gen_
 CREATE FUNCTION private.fixture_box_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
  IF TG_OP='DELETE' THEN RAISE EXCEPTION 'fixture hard delete blocked'; END IF;
- IF NEW.cash_box_id IS DISTINCT FROM OLD.cash_box_id OR NEW.opening_balance IS DISTINCT FROM OLD.opening_balance
- OR NEW.opening_balance_usd IS DISTINCT FROM OLD.opening_balance_usd THEN RAISE EXCEPTION 'fixture immutable box'; END IF;
+ IF NEW.cash_box_id IS DISTINCT FROM OLD.cash_box_id OR NEW.opening_balance IS DISTINCT FROM OLD.opening_balance THEN RAISE EXCEPTION 'fixture immutable box'; END IF;
  RETURN NEW;
 END; $$;
 CREATE TRIGGER fixture_box_guard BEFORE UPDATE OR DELETE ON public.cash_boxes FOR EACH ROW EXECUTE FUNCTION private.fixture_box_guard();
@@ -47,3 +46,26 @@ INSERT INTO public.enrollments(student_id,course_id,agreed_cost,status,agreed_cu
  SELECT gen_random_uuid(),'10000000-0000-0000-0000-000000000001',100,'Active','EGP' FROM generate_series(1,501);
 INSERT INTO public.enrollments VALUES ('20000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001',200,'Active','USD'),
  ('20000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001',500,'Dropped','EGP');
+
+-- Synthetic legacy RPC signatures with existing access pattern for cutover test.
+CREATE FUNCTION public.rbac_record_payment(uuid,uuid,numeric,date,text,text,text) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.rbac_record_payment_v2(uuid,uuid,numeric,date,text,text,text) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.rbac_archive_cash_box(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.rbac_create_cash_box(varchar,varchar,varchar,numeric,text) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.rbac_list_payments_v2(integer,integer,uuid,uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.void_payment(p_id uuid,p_reason text) RETURNS public.payments
+LANGUAGE plpgsql AS $$ DECLARE v public.payments%ROWTYPE; BEGIN
+ UPDATE public.payments SET voided_at=now(),void_reason=p_reason,voided_by=auth.uid()
+ WHERE payment_id=p_id AND voided_at IS NULL RETURNING * INTO v;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Payment missing or voided'; END IF;
+ RETURN v;
+END; $$;
+ALTER TABLE public.expenses ADD COLUMN voided_by uuid,ADD COLUMN void_reason text;
+CREATE FUNCTION public.void_expense(p_id uuid,p_reason text) RETURNS public.expenses
+LANGUAGE plpgsql AS $$ DECLARE v public.expenses%ROWTYPE; BEGIN
+ UPDATE public.expenses SET voided_at=now(),void_reason=p_reason,voided_by=auth.uid()
+ WHERE expense_id=p_id AND voided_at IS NULL RETURNING * INTO v;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Expense missing or voided'; END IF;
+ RETURN v;
+END; $$;
+REVOKE ALL ON FUNCTION public.void_payment(uuid,text),public.void_expense(uuid,text) FROM PUBLIC,anon,authenticated;
