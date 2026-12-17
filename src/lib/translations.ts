@@ -3,6 +3,15 @@ import type { Locale } from '@/context/localeState';
 
 // Arabic product vocabulary: الدورة التدريبية، التسجيل، الدفعة، سند السداد، المصروف، الخزنة، مدير النظام، مالك المنصة، سجل التدقيق.
 const en: Record<string, string> = {
+  "مراجعة طلب الدفع السابق": "Review previous payment request",
+  "تعذر التحقق من الطلب السابق. لا تسجل دفعة جديدة قبل التأكد.": "Could not verify previous request. Do not record a new payment until confirmed.",
+  "تخزين الاستعادة غير متاح. لا يمكن تسجيل دفعة بأمان.": "Recovery storage unavailable. Payment cannot be recorded safely.",
+  "الدفعة السابقة مسجلة بالفعل. لا تسجلها مرة أخرى.": "Previous payment is already recorded. Do not record it again.",
+  "الدفعة السابقة ملغاة. راجع السجل قبل أي تحصيل جديد.": "Previous payment was voided. Review history before collecting again.",
+  "لم تسجل الدفعة السابقة وتم إغلاق طلبها لمنع تنفيذه لاحقًا. راجع الاشتراك قبل بدء طلب جديد.": "Previous payment was not recorded and its request is sealed against delayed execution. Review enrollment before starting a new request.",
+  "يوجد طلب دفع غير مؤكد. تحقق من السيرفر؛ إذا لم تسجل الدفعة سيتم إغلاق الطلب لمنع تنفيذه لاحقًا. راجع الاشتراك والسجل قبل تحصيل جديد.": "A payment is unconfirmed. Check the server; if absent, the request will be sealed against delayed execution. Review enrollment and history before collecting again.",
+  "تمت المراجعة": "Reviewed",
+  "تحقق وأغلق الطلب غير المسجل": "Check and seal unrecorded request",
   "تعذر الحذف.": "Could not delete.",
   "حذف الخزنة نهائيًا": "Permanently delete cash box",
   "حذف طريقة الدفع نهائيًا": "Permanently delete payment method",

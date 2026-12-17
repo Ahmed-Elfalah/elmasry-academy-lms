@@ -30,11 +30,19 @@ export const supabase={rpc:async (name,args={})=>{
  case 'rbac_list_courses_v2': return ok(courses);
  case 'rbac_list_students_v2': return ok(students);
  case 'rbac_enroll_student_v2': {const e={enrollment_id:'e2',student_id:args.p_student_id,course_id:args.p_course_id};enrollments.push(e);return ok([e]);}
+ case 'rbac_fmv2_reconcile_payment': {
+  if(!auth.permissions.includes('finance.payments.record'))return err('Denied');
+  const marker='fixture.server.outcome.'+args.p_request_id;
+  const outcome=sessionStorage.getItem(marker);
+  if(outcome==='recorded')return ok('recorded');
+  sessionStorage.setItem(marker,'sealed');return ok('sealed');
+ }
  case 'rbac_record_payment_v3': {
   if('p_cash_box_id' in args)return err('Unexpected client cash box');
   const method=methods.find(x=>x.payment_method_id===args.p_payment_method_id);
   if(!method?.is_active)return err('Inactive method');
   if(!records.has(args.p_request_id)) records.set(args.p_request_id,{payment_id:'p'+(records.size+1),receipt_number:1,box:method.cash_box_id,payload:args});
+  sessionStorage.setItem('fixture.server.outcome.'+args.p_request_id,'recorded');
   if(failOnce){failOnce=false;return err('Synthetic lost confirmation');}
   return ok([records.get(args.p_request_id)]);
  }

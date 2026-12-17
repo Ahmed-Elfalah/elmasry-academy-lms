@@ -120,6 +120,13 @@ BEGIN
 END;
 $fn$;
 
+-- Request seals permanently prevent delayed writes after an absent result is reconciled.
+CREATE TABLE private.fmv2_payment_request_seals (
+ request_id uuid PRIMARY KEY, actor_id uuid NOT NULL, sealed_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE private.fmv2_payment_request_seals ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON private.fmv2_payment_request_seals FROM PUBLIC,anon,authenticated;
+
 -- No client-supplied box. The backend resolves it under locks.
 -- Coordinate method edits/archives (method -> box lock order) and box archival checks.
 CREATE FUNCTION public.rbac_record_payment_v3(
@@ -136,6 +143,10 @@ BEGIN
  IF p_request_id IS NULL OR p_payment_method_id IS NULL OR p_amount IS NULL
     OR p_amount<=0 OR p_amount>99999999.99 OR p_amount<>round(p_amount,2)
  THEN RAISE EXCEPTION 'Invalid payment input' USING ERRCODE='22023'; END IF;
+ -- Shared request lock with reconciliation; always before enrollment/method/box locks.
+ PERFORM pg_advisory_xact_lock(hashtextextended(p_request_id::text, 62024015));
+ IF EXISTS(SELECT 1 FROM private.fmv2_payment_request_seals s WHERE s.request_id=p_request_id)
+ THEN RAISE EXCEPTION 'Payment request sealed; start a new request after reconciliation' USING ERRCODE='22023'; END IF;
  SELECT * INTO v_enr FROM public.enrollments e WHERE e.enrollment_id=p_enrollment_id FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Enrollment not found'; END IF;
  SELECT * INTO v_payment FROM public.payments p WHERE p.request_id=p_request_id;
@@ -148,6 +159,7 @@ BEGIN
      OR v_payment.receipt_ref IS DISTINCT FROM p_receipt_ref
      OR v_payment.notes IS DISTINCT FROM p_notes
    THEN RAISE EXCEPTION 'Request already used with different input' USING ERRCODE='22023'; END IF;
+   IF v_payment.voided_at IS NOT NULL THEN RAISE EXCEPTION 'Payment request was voided; reconcile before continuing' USING ERRCODE='22023'; END IF;
    RETURN QUERY SELECT v_payment.payment_id,v_payment.receipt_number;
    RETURN;
  END IF;

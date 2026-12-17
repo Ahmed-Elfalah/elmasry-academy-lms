@@ -115,5 +115,31 @@ try{
   assert.equal((await rpcCalls(p,'rbac_fmv2_delete_cash_box')).length,1);
   assert.equal((await rpcCalls(p,'rbac_fmv2_delete_method')).length,1);
  });
- console.log('FMV2 BROWSER PASS '+passed+'/10');
+ await scenario('payment-reload-recovery','view=payment&fail=1',async p=>{
+  await wait(p,'select option[value="m2"]');
+  const d=p.getByRole('dialog');await d.locator('select').last().selectOption('m2');
+  await d.locator('input[type=number]').fill('100');await d.locator('button[type=submit]').click();
+  await p.getByText(/Synthetic lost confirmation/).waitFor();
+  const token=await p.evaluate(()=>sessionStorage.getItem('fmv2.pending-payment.v1'));
+  assert.match(token,/^[0-9a-f-]{36}$/i);
+  await p.reload();
+  await p.getByRole('heading',{name:'Review previous payment request'}).waitFor();
+  await p.getByRole('button',{name:'Check and seal unrecorded request'}).click();
+  await p.getByText('Previous payment is already recorded. Do not record it again.',{exact:true}).waitFor();
+  assert.equal((await rpcCalls(p,'rbac_record_payment_v3')).length,0);
+  assert.equal(await p.evaluate(()=>sessionStorage.getItem('fmv2.pending-payment.v1')),null);
+  await p.getByRole('button',{name:'Reviewed',exact:true}).click();
+ });
+ await scenario('quick-reload-seal','view=quick',async p=>{
+  await p.evaluate(()=>sessionStorage.setItem('fmv2.pending-payment.v1',crypto.randomUUID()));
+  await p.reload();
+  await p.getByRole('heading',{name:'Review previous payment request'}).waitFor();
+  await p.getByRole('button',{name:'Check and seal unrecorded request'}).click();
+  await p.getByText(/Previous payment was not recorded and its request is sealed/).waitFor();
+  assert.equal((await rpcCalls(p,'rbac_record_payment_v3')).length,0);
+  assert.equal((await rpcCalls(p,'rbac_enroll_student_v2')).length,0);
+  assert.equal(await p.evaluate(()=>sessionStorage.getItem('fmv2.pending-payment.v1')),null);
+  await p.getByRole('button',{name:'Reviewed',exact:true}).click();
+ });
+ console.log('FMV2 BROWSER PASS '+passed+'/12');
 }finally{await browser.close();}

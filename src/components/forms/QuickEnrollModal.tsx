@@ -9,6 +9,7 @@ import { formatCurrency } from '@/lib/format';
 import { UserPlus, UserCheck, CreditCard } from 'lucide-react';
 import type { Course, Student, PaymentMethodOption, Currency } from '@/types/database';
 import { useAuth } from '@/context/useAuth';
+import { PaymentRecoveryDialog, recoveryGate } from '@/components/PaymentRecoveryDialog';
 import { newPaymentRequest, submitPayment, validPaymentAmount } from '@/lib/fmv2Payments';
 import type { PendingPayment } from '@/lib/fmv2Payments';
 import { COUNTRIES, getGovernoratesForCountry } from '@/lib/geoData';
@@ -36,6 +37,7 @@ export function QuickEnrollModal({
   const [courses, setCourses] = useState<Course[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [methods, setMethods] = useState<PaymentMethodOption[]>([]);
+  const [recoverToken,setRecoverToken] = useState<string|null>(null);
   const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
   const busy = useRef(false);
   const [courseSearch, setCourseSearch] = useState('');
@@ -86,6 +88,7 @@ export function QuickEnrollModal({
       setPaymentMethod('');
       setMethods([]);
       setPendingPayment(null);
+      setRecoverToken(canRecordPayment ? recoveryGate() : null);
       setPaymentAmount('');
       setReceiptRef('');
       setNewCountry('مصر');
@@ -132,6 +135,7 @@ export function QuickEnrollModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy.current || pendingPayment) return;
+    if (withPayment) {const unresolved=recoveryGate();if(unresolved){setRecoverToken(unresolved);return;}}
     if (withPayment && (!canRecordPayment || !validPaymentAmount(paymentAmount) || !methods.some(m => m.payment_method_id === paymentMethod))) {
       setError(translate('اختر طريقة دفع متاحة وأدخل مبلغًا صحيحًا.')); return;
     }
@@ -250,6 +254,7 @@ export function QuickEnrollModal({
       onSaved(); onClose();
     }
   };
+  if (open && recoverToken) return <PaymentRecoveryDialog token={recoverToken} onClose={onClose} onResolved={()=>{setRecoverToken(null);onSaved();onClose();}}/>;
   if (pendingPayment) return (
     <Modal open={open} onClose={finishLater} title={translate('تم تسجيل الاشتراك، والدفعة غير مؤكدة')}>
       <div className="space-y-4">

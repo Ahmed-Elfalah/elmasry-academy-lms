@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/Alert';
 import { formatCurrency, todayISO } from '@/lib/format';
 import type { EnrollmentBalance, PaymentMethodOption } from '@/types/database';
 
+import { PaymentRecoveryDialog, recoveryGate } from '@/components/PaymentRecoveryDialog';
 import { newPaymentRequest, submitPayment, validPaymentAmount } from '@/lib/fmv2Payments';
 import type { PendingPayment } from '@/lib/fmv2Payments';
 
@@ -21,6 +22,7 @@ interface PaymentFormProps {
 export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }: PaymentFormProps) {
   const [enrollments, setEnrollments] = useState<EnrollmentBalance[]>([]);
   const [methods, setMethods] = useState<PaymentMethodOption[]>([]);
+  const [recoverToken,setRecoverToken] = useState<string|null>(null);
   const pending = useRef<PendingPayment | null>(null);
   const busy = useRef(false);
   const [selectedStudentId, setSelectedStudentId] = useState('');
@@ -49,6 +51,7 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
       setMethod('');
       setMethods([]);
       pending.current = null;
+      setRecoverToken(recoveryGate());
 
       Promise.all([
         supabase.rpc('rbac_list_enrollments_v2', { p_search: null, p_limit: 500, p_offset: 0 }),
@@ -122,6 +125,8 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
     if (!selectedStudentId) { setError(translate("يرجى اختيار الطالب")); return; }
     if (!selectedEnrollment) { setError(translate("يرجى اختيار الدورة التدريبية")); return; }
     if (busy.current) return;
+    const unresolved = recoveryGate();
+    if (unresolved && unresolved !== pending.current?.requestId) { setRecoverToken(unresolved); return; }
     if (!methods.some(m => m.payment_method_id === method)) { setError(translate('اختر طريقة دفع متاحة.')); return; }
     if (!validPaymentAmount(amount)) { setError(translate('المبلغ يجب أن يكون أكبر من صفر ولا يمكن إدخال مبالغ بالسالب')); return; }
     const payload = {
@@ -147,6 +152,7 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
     } finally { busy.current = false; setSaving(false); }
   };
 
+  if (open && recoverToken) return <PaymentRecoveryDialog token={recoverToken} onClose={onClose} onResolved={()=>{setRecoverToken(null);onSaved();onClose();}}/>;
   const selectedMethod = methods.find(m => m.payment_method_id === method);
   const close = () => { if (!busy.current && (!pending.current || window.confirm(translate('توجد دفعة غير مؤكدة. راجع سجل الدفعات قبل تسجيلها من جديد. هل تريد الإغلاق؟')))) onClose(); };
   return (
