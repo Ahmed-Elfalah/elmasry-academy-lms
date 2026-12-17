@@ -3,6 +3,20 @@ import type { Locale } from '@/context/localeState';
 
 // Arabic product vocabulary: الدورة التدريبية، التسجيل، الدفعة، سند السداد، المصروف، الخزنة، مدير النظام، مالك المنصة، سجل التدقيق.
 const en: Record<string, string> = {
+  "إدارة طرق الدفع": "Payment method management",
+  "إضافة طريقة دفع": "Add payment method",
+  "تعديل طريقة الدفع": "Edit payment method",
+  "اسم طريقة الدفع": "Payment method name",
+  "الخزنة المرتبطة": "Linked cash box",
+  "إتاحة طريقة الدفع للدفعات الجديدة": "Enable method for new payments",
+  "تغيير الخزنة أو الاسم يؤثر على الدفعات الجديدة فقط. تبقى الدفعات السابقة محفوظة.": "Changing the box or name affects new payments only. Previous payments remain intact.",
+  "أدخل اسم طريقة الدفع واختر خزنة مناسبة.": "Enter a payment method name and select an eligible cash box.",
+  "تعذر حفظ طريقة الدفع.": "Could not save payment method.",
+  "تعذر تحميل طرق الدفع.": "Could not load payment methods.",
+  "اربط كل طريقة دفع بخزنة واحدة وحدد إتاحتها.": "Link each payment method to one cash box and manage its availability.",
+  "لا توجد طرق دفع بعد.": "No payment methods yet.",
+  "غير متاحة": "Unavailable",
+  "جاري التحميل...": "Loading...",
   "تعديل الخزنة": "Edit cash box",
   "استعادة الخزنة": "Restore cash box",
   "استعادة": "Restore",

@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/Badge';
 import { EmptyState, PageLoader } from '@/components/ui/Feedback';
 import { Alert } from '@/components/ui/Alert';
 import { CashBoxForm, TransferForm } from '@/components/forms/CashBoxForm';
+import { PaymentMethodsPanel } from '@/components/PaymentMethodsPanel';
 import { CashBoxEditForm } from '@/components/forms/CashBoxEditForm';
 import { CashBoxLedgerModal } from '@/components/CashBoxLedgerModal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -24,7 +25,7 @@ const TYPE_VARIANTS: Record<string, 'emerald' | 'blue' | 'amber' | 'violet' | 'g
 };
 
 export function CashBoxesPage() {
-  const { permissions } = useAuth();
+  const { permissions, isOwner, authorizationReady } = useAuth();
   const canCreateCashBox = permissions.includes('finance.cash_boxes.create');
   const canEditCashBox = permissions.includes('finance.cash_boxes.update');
   const [editTarget, setEditTarget] = useState<CashBoxBalance | null>(null);
@@ -206,6 +207,7 @@ export function CashBoxesPage() {
         </>
       )}
 
+      {authorizationReady && isOwner && <PaymentMethodsPanel boxes={boxes ?? []} />}
       {canEditCashBox && editTarget && <CashBoxEditForm key={editTarget.cash_box_id} box={editTarget} onClose={() => setEditTarget(null)} onSaved={refetch} />}
       <CashBoxForm open={formOpen} onClose={() => setFormOpen(false)} onSaved={refetch} />
       <TransferForm open={transferOpen} onClose={() => setTransferOpen(false)} onSaved={refetch} cashBoxes={activeBoxes} />

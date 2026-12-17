@@ -193,3 +193,12 @@ export interface PaymentTableRow extends Payment {
   };
   cash_box?: { name: string };
 }
+
+export interface PaymentMethodConfig {
+  payment_method_id: string;
+  name: string;
+  cash_box_id: string;
+  cash_box_name: string;
+  is_active: boolean;
+  box_active: boolean;
+}
