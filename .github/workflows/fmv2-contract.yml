@@ -41,6 +41,7 @@ jobs:
           {
             sed '/^ROLLBACK;$/d' docs/fmv2-drafts/P02_schema_prototype.sql
             cat docs/fmv2-drafts/P02_management_prototype.sql
+            cat docs/fmv2-drafts/P02_ci_cleanup_rehearsal.sql
             cat docs/fmv2-drafts/P02_seed_and_assertions.sql
             cat docs/fmv2-drafts/P02_protection_prototype.sql
             sed -e '/^BEGIN;$/d' -e '/^ROLLBACK;$/d' docs/fmv2-drafts/P02_cutover_prototype.sql

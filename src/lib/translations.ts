@@ -3,6 +3,15 @@ import type { Locale } from '@/context/localeState';
 
 // Arabic product vocabulary: الدورة التدريبية، التسجيل، الدفعة، سند السداد، المصروف، الخزنة، مدير النظام، مالك المنصة، سجل التدقيق.
 const en: Record<string, string> = {
+  "تعديل الخزنة": "Edit cash box",
+  "استعادة الخزنة": "Restore cash box",
+  "استعادة": "Restore",
+  "تعذر تغيير حالة الخزنة. حاول مرة أخرى.": "Could not change cash box status. Try again.",
+  "هل تريد استعادة خزنة \"{box}\" وإتاحتها للاستخدام؟": "Restore cash box \"{box}\" and make it available?",
+  "اسم الخزنة مطلوب، والحد الأقصى للاسم والمسؤول 255 حرفًا.": "Cash box name is required; name and owner must not exceed 255 characters.",
+  "تعذر تعديل الخزنة.": "Could not edit cash box.",
+  "يمكن تعديل الاسم والمسؤول دون تغيير الرصيد أو سجل الحركات.": "Edit the name and owner without changing balances or transaction history.",
+  "إعادة المحاولة": "Retry",
   'الرئيسية': 'Home', 'الطلاب': 'Students', 'الكورسات': 'Training courses', 'الاشتراكات': 'Enrollments',
   'الدفعات': 'Payments', 'المصروفات': 'Expenses', 'الخزن وصناديق المال': 'Cash boxes', 'الإعدادات والأمان': 'Settings & security',
   'لوحة المؤشرات المالية والتشغيلية': 'Financial & operational dashboard', 'لوحة المؤشرات التشغيلية': 'Operational dashboard',
