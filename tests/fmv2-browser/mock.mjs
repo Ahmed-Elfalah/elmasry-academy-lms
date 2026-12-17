@@ -5,9 +5,15 @@ const boxes = ['Masry fixture','Yahya fixture','Archived fixture'].map((name,i) 
  opening_balance:0,opening_balance_usd:0,total_payments_in:0,total_payments_in_usd:0,total_expenses_out:0,total_transfers_in:0,total_transfers_out:0,current_balance:0,current_balance_usd:0,
 }));
 const methods = [{payment_method_id:'m1',name:'Fixture wallet',cash_box_id:'b1',is_active:true},{payment_method_id:'m2',name:'Fixture cash',cash_box_id:'b2',is_active:true}];
-const students=[{student_id:'s1',name:'Fixture student'}];
+const students=[{student_id:'s1',name:'Fixture student'},{student_id:'s2',name:'Second fixture student'}];
 const courses=[{course_id:'c1',course_name:'CMA',availability_status:'Active',default_cost:1000,default_cost_usd:200},{course_id:'c2',course_name:'System',availability_status:'Active',default_cost:500,default_cost_usd:100}];
-const enrollments=[{enrollment_id:'e1',student_id:'s1',student_name:'Fixture student',course_id:'c1',course_name:'CMA',enrollment_status:'Active',agreed_cost:1000,agreed_currency:'EGP',total_paid:0,remaining_balance:1000}];
+const baseEnrollments=[
+ {enrollment_id:'e1',student_id:'s1',student_name:'Fixture student',course_id:'c1',course_name:'CMA',enrollment_status:'Active',agreed_cost:1000,agreed_currency:'EGP',total_paid:0,remaining_balance:1000},
+ {enrollment_id:'e2',student_id:'s1',student_name:'Fixture student',course_id:'c2',course_name:'System',enrollment_status:'Active',agreed_cost:500,agreed_currency:'EGP',total_paid:100,remaining_balance:400},
+ {enrollment_id:'e3',student_id:'s2',student_name:'Second fixture student',course_id:'c1',course_name:'CMA',enrollment_status:'Active',agreed_cost:1000,agreed_currency:'EGP',total_paid:0,remaining_balance:1000},
+];
+const manyEnrollments=[baseEnrollments[0],...Array.from({length:499},(_,i)=>({enrollment_id:'bulk-enr-'+i,student_id:'bulk-student-'+i,student_name:'Bulk Student '+i,course_id:'c1',course_name:'CMA',enrollment_status:'Active',agreed_cost:1000,agreed_currency:'EGP',total_paid:0,remaining_balance:1000})),{enrollment_id:'beyond-page',student_id:'s999',student_name:'Beyond Page Student',course_id:'c2',course_name:'System',enrollment_status:'Active',agreed_cost:500,agreed_currency:'EGP',total_paid:0,remaining_balance:500}];
+const enrollments=new URLSearchParams(location.search).get('many')==='1'?manyEnrollments:baseEnrollments;
 const calls=[], records=new Map();
 let failOnce=new URLSearchParams(location.search).get('fail')==='1';
 const ok=data=>({data:structuredClone(data),error:null});
@@ -26,10 +32,10 @@ export const supabase={rpc:async (name,args={})=>{
  case 'rbac_fmv2_manage_methods_list': return auth.isOwner?ok(methodRows()):err('Denied');
  case 'rbac_fmv2_save_method': {if(!auth.isOwner)return err('Denied');const id=args.p_method_id||'m'+(methods.length+1);const patch={payment_method_id:id,name:args.p_name,cash_box_id:args.p_box_id,is_active:args.p_active};const m=methods.find(x=>x.payment_method_id===id);if(m)Object.assign(m,patch);else methods.push(patch);return ok(id);}
  case 'rbac_fmv2_payment_options': return ok(methodRows().filter(m=>m.is_active&&m.box_active).map(m=>({payment_method_id:m.payment_method_id,method_name:m.name,cash_box_id:m.cash_box_id,cash_box_name:m.cash_box_name})));
- case 'rbac_list_enrollments_v2': return ok(enrollments);
+ case 'rbac_list_enrollments_v2': {const offset=args.p_offset??0,limit=args.p_limit??500;return ok(enrollments.slice(offset,offset+limit));}
  case 'rbac_list_courses_v2': return ok(courses);
  case 'rbac_list_students_v2': return ok(students);
- case 'rbac_enroll_student_v2': {const e={enrollment_id:'e2',student_id:args.p_student_id,course_id:args.p_course_id};enrollments.push(e);return ok([e]);}
+ case 'rbac_enroll_student_v2': {const e={enrollment_id:'e4',student_id:args.p_student_id,course_id:args.p_course_id};enrollments.push(e);return ok([e]);}
  case 'rbac_fmv2_reconcile_payment': {
   if(!auth.permissions.includes('finance.payments.record'))return err('Denied');
   const marker='fixture.server.outcome.'+args.p_request_id;

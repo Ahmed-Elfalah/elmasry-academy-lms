@@ -1,7 +1,7 @@
 name: FMV2 isolated browser QA
 on:
   push:
-    branches: ['feature/financial-management-v2']
+    branches: ['feature/financial-management-v2', 'feature/fmv2-searchable-payment-dashboard']
     paths:
       - 'src/**'
       - 'tests/fmv2-browser/**'

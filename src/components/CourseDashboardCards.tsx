@@ -31,7 +31,7 @@ function MoneyPanel({ row }: { row: CourseFinanceStats }) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {[
           { label: 'المبلغ الإجمالي', value: expected, color: 'text-white' },
-          { label: 'المحصل', value: collected, color: 'text-emerald-light' },
+          { label: 'المدفوع', value: collected, color: 'text-emerald-light' },
           { label: 'المتبقي', value: remaining, color: 'text-amber-400' },
         ].map(item => (
           <div key={item.label} className="rounded-lg bg-obsidian-800/40 p-2 min-w-0">
@@ -68,8 +68,8 @@ export function CourseDashboardCards(props: Props) {
   const error = (canReadOperational && operationalError) || (canReadFinance && financeError);
   return (
     <section className="space-y-3">
-      <h3 className="text-white font-bold text-base flex items-center gap-2"><BookOpen size={19} className="text-azure-brand"/>{translate('مؤشرات كل دورة نشطة')}</h3>
-      <p className="text-xs text-obsidian-300">{translate('الأعداد والمبالغ تخص التسجيلات النشطة في كل دورة.')}</p>
+      <h3 className="text-white font-bold text-base flex items-center gap-2"><BookOpen size={19} className="text-azure-brand"/>{translate('توزيع الطلاب والتحصيل حسب الكورس النشط')}</h3>
+      <p className="text-xs text-obsidian-300">{translate('كل كورس نشط يعرض عدد طلابه وإجمالي الرسوم والمدفوع والمتبقي على تسجيلاته النشطة.')}</p>
       {canReadOperational && operationalError && <Alert variant="error">{translate('تعذر تحميل أعداد الطلاب.')} <button type="button" className="btn-secondary ms-2" onClick={props.retryOperational}>{translate('إعادة المحاولة')}</button></Alert>}
       {canReadFinance && financeError && <Alert variant="error">{translate('تعذر تحميل مالية الدورات.')} <button type="button" className="btn-secondary ms-2" onClick={props.retryFinance}>{translate('إعادة المحاولة')}</button></Alert>}
       {loading && <p role="status" className="text-sm text-obsidian-300">{translate('جاري التحميل...')}</p>}
@@ -85,7 +85,7 @@ export function CourseDashboardCards(props: Props) {
               <div className="w-10 h-10 shrink-0 rounded-lg bg-azure-brand/15 text-azure-brand flex items-center justify-center"><BookOpen size={20}/></div>
             </div>
             {canReadOperational && operational && students.has(id) && <div className="flex items-center gap-3 text-emerald-light">
-              <Users size={20}/><p className="font-num font-bold text-2xl">{formatNumber(students.get(id)!)}</p><span className="text-sm text-obsidian-300">{translate('عدد الطلاب المسجلين')}</span>
+              <Users size={20}/><p className="font-num font-bold text-2xl">{formatNumber(students.get(id)!)}</p><span className="text-sm text-obsidian-300">{translate('عدد الطلاب')}</span>
             </div>}
             {canReadFinance && finance && <div className="space-y-2">
               <h5 className="flex items-center gap-2 text-xs text-obsidian-200 font-semibold"><TrendingUp size={15}/>{translate('مالية الدورة')}</h5>

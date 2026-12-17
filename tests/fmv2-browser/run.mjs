@@ -29,6 +29,9 @@ try{
   assert.match(await c.innerText(),/502/);assert.match(await c.innerText(),/50,100 EGP/);
   assert.match(await c.innerText(),/150 USD/);assert.match(await c.innerText(),/25%/);
   assert.equal(await p.locator('article').count(),3);
+  assert.match(await c.innerText(),/Total amount/);
+  assert.match(await c.innerText(),/Paid/);
+  assert.match(await c.innerText(),/Remaining/);
   assert.equal((await rpcCalls(p,'rbac_list_enrollments_v2')).length,0);
  });
  await scenario('dashboard-operational','view=dashboard&role=operational',async p=>{
@@ -47,6 +50,69 @@ try{
   await p.getByRole('heading',{name:'CMA',exact:true}).waitFor();
   assert.equal(await p.locator('html').getAttribute('dir'),'rtl');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal page overflow');
+ },{width:390,height:844});
+ await scenario('payment-searchable-student-course','view=payment&lang=en',async p=>{
+  const d=p.getByRole('dialog');
+  const student=d.getByRole('combobox',{name:'Student name'});
+  const course=d.getByRole('combobox',{name:'Course name'});
+  await student.waitFor();
+  assert.equal(await student.innerText(),'Fixture student');
+  await course.click();
+  assert.equal(await d.getByRole('option',{name:/CMA/}).count(),1);
+  assert.equal(await d.getByRole('option',{name:/System/}).count(),1);
+  const courseSearch=d.getByRole('searchbox',{name:'Search course name...'});
+  const courseList=d.getByRole('listbox',{name:'Course name'});
+  await courseSearch.fill('System');
+  assert.equal(await courseList.getByRole('option').count(),1);
+  await d.getByRole('option',{name:/System/}).click();
+  assert.match(await course.innerText(),/System/);
+  await student.click();
+  await d.getByRole('searchbox',{name:'Search student name...'}).fill('Second');
+  await d.getByRole('option',{name:'Second fixture student',exact:true}).click();
+  assert.equal(await student.innerText(),'Second fixture student');
+  assert.equal(await course.innerText(),'-- Choose a course --');
+  await course.click();
+  const secondCourseList=d.getByRole('listbox',{name:'Course name'});
+  assert.equal(await secondCourseList.getByRole('option',{name:/CMA/}).count(),1);
+  assert.equal(await secondCourseList.getByRole('option',{name:/System/}).count(),0);
+  await secondCourseList.getByRole('option',{name:/CMA/}).click();
+  assert.match(await course.innerText(),/CMA/);
+  await course.click();
+  await d.getByRole('searchbox',{name:'Search course name...'}).fill('not-a-course');
+  await d.getByText('No matching results.',{exact:true}).waitFor();
+  await d.getByRole('searchbox',{name:'Search course name...'}).press('Escape');
+  assert.match(await course.innerText(),/CMA/);
+  assert.equal(await d.locator('select').count(),1,'only the payment method remains a native select');
+ });
+ await scenario('payment-search-pagination','view=payment&many=1',async p=>{
+  const d=p.getByRole('dialog');
+  const student=d.getByRole('combobox',{name:'Student name'});
+  const course=d.getByRole('combobox',{name:'Course name'});
+  await student.click();
+  await d.getByRole('searchbox',{name:'Search student name...'}).fill('Beyond Page');
+  await d.getByRole('option',{name:'Beyond Page Student',exact:true}).click();
+  await course.click();
+  await d.getByRole('searchbox',{name:'Search course name...'}).fill('System');
+  await d.getByRole('option',{name:/System/}).click();
+  assert.match(await course.innerText(),/System/);
+  const calls=await rpcCalls(p,'rbac_list_enrollments_v2');
+  assert.deepEqual(calls.map(call=>call.args.p_offset),[0,500]);
+ });
+ await scenario('payment-searchable-mobile-rtl','view=payment&lang=ar',async p=>{
+  const d=p.getByRole('dialog');
+  assert.equal(await p.locator('html').getAttribute('dir'),'rtl');
+  const student=d.getByRole('combobox',{name:'اسم الطالب'});
+  const course=d.getByRole('combobox',{name:'اسم الدورة التدريبية'});
+  await student.click();
+  await d.getByRole('searchbox',{name:'ابحث عن اسم الطالب...'}).fill('Second');
+  await d.getByRole('option',{name:'Second fixture student',exact:true}).click();
+  assert.equal(await course.innerText(),'-- اختر اسم الدورة التدريبية --');
+  await course.click();
+  const courseList=d.getByRole('listbox',{name:'اسم الدورة التدريبية'});
+  await d.getByRole('searchbox',{name:'ابحث عن اسم الدورة التدريبية...'}).fill('CMA');
+  await courseList.getByRole('option',{name:/CMA/}).click();
+  assert.match(await course.innerText(),/CMA/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'payment modal horizontal overflow');
  },{width:390,height:844});
  await scenario('cashbox-and-method','view=boxes',async p=>{
   await p.getByRole('heading',{name:'Fixture wallet',exact:true}).waitFor();
@@ -141,5 +207,5 @@ try{
   assert.equal(await p.evaluate(()=>sessionStorage.getItem('fmv2.pending-payment.v1')),null);
   await p.getByRole('button',{name:'Reviewed',exact:true}).click();
  });
- console.log('FMV2 BROWSER PASS '+passed+'/12');
+ console.log('FMV2 BROWSER PASS '+passed+'/15');
 }finally{await browser.close();}
