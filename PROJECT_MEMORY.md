@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-002 | P01 in progress; live catalog verified, backup/testing pending.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-003 | P01 in progress; pre-launch demo-data policy clarified.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -25,7 +25,8 @@ Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 | FM-D08 | Seven-phase plan, isolated feature branch, backup, verification and documentation per phase. |
 | FM-D09 | Retain RBAC, audit, reversals/void semantics, separate currencies and existing visual identity. |
 | FM-D10 | Aggregate metrics in database, fix 500-record cap; distinguish unique students from course registrations. |
-| FM-D11 | Proposed safeguard: hard delete only genuinely unused empty boxes/methods through reviewed permission-checked endpoint if safe; otherwise archive. Existing database blocks cash-box hard DELETE; do not bypass ledger protection. |
+| FM-D11 | Proposed safeguard: normal operation hard delete only genuinely unused empty boxes/methods through reviewed permission-checked endpoint if safe; otherwise archive. Existing database blocks cash-box hard DELETE; do not bypass ledger protection. |
+| FM-D18 | USER CONFIRMED (2026-12-17): platform has not launched; existing transactions and values are entirely test/demo data, not real financial activity. Existing demo data can be modified or cleaned as needed. No requirement to preserve or migrate fictitious balances into new active boxes. Target a clean pre-launch financial state. This supersedes FM-D15's assumption that old balances must be carried forward. Preserve normal runtime ledger protections, Auth/admins, roles, permissions, settings and unrelated data. |
 
 ### Initial payment methods (approved)
 | Method | Cash box |
@@ -36,7 +37,7 @@ Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 | فودافون كاش يحيى | خزنة يحيى |
 | نقدًا — يحيى | خزنة يحيى |
 
-First method was interpreted as InstaPay in the recap accepted by user. Cash boxes are accounting destinations, not individual payment channels. Selecting method automatically shows destination, read-only; backend enforces mapping. Archived box/method cannot receive new payments. Resolve dependencies/balances before archiving.
+First method was interpreted as InstaPay in the recap accepted by user. Cash boxes are accounting destinations, not individual payment channels. Selecting method automatically shows destination, read-only; backend enforces mapping. Archived box/method cannot receive new payments. Resolve references and demo-data cleanup before archiving/removing old boxes; do not carry fictitious balances forward just to preserve them.
 
 ## 3. Repository baseline (read-only review of main, 2026-12-17)
 - [DashboardPage.tsx](src/pages/DashboardPage.tsx): already computes active course enrollment counts and financials but shows combined finance card with small per-course paid/expected breakdown; courses/enrollments queries capped at 500. Need independent cards and permission-checked DB aggregation.
@@ -91,15 +92,16 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-002
+## 7. Latest checkpoint — FMV2-003
 - 2026-12-17: Supabase connected. TrainerPro identity verified, ACTIVE_HEALTHY; PostgreSQL 17. P01 IN PROGRESS, completed phases 0/7.
 - Active branch: feature/financial-management-v2; main remains protected. PR #5 is open and main merge may trigger Cloudflare preview deployment.
 - [P01 source baseline](docs/FMV2_P01_BASELINE.md) (historical FMV2-001); [live catalog report](docs/FMV2_P01_LIVE_CATALOG.md) (commit 80824e6e308b70606d2243b7649d59deb8355cef) supersedes old live-access blocker.
 - Live schema and migration ledger inspected read-only: no payment_methods table, legacy payment text, all relevant ledger protections enabled, old boxes referenced. Four migration ledger versions only; no replay/reset.
 - New least-privilege finding: unexpected anon EXECUTE on four-argument rbac_list_payments_v2; not a proven leak. Review and remediate in P02 with role tests.
 - Existing staging inactive, no development branches returned. Local clone still blocked by DNS, confirmed exit 128. No fresh tests, backup, hosted writes or deployment.
-- FM-D12–14 remain in effect. FM-D15 recommended preserve legacy boxes/transactions and establish new logical boxes; reconcile balances before archival. FM-D16 review excess anon grant. FM-D17 additive migration on verified catalog and tested staging.
-- Next exact step: establish verified backup/restore or usable isolated staging and fresh baseline tests/hosting check. Draft P02 schema and permission design from verified catalog; no hosted mutation until approved and tested.
+- FM-D12–14 remain in effect. FM-D15 is superseded regarding the need to preserve demo balances by FM-D18 (user confirmed pre-launch, no real transactions). FM-D16 review excess anon grant. FM-D17 additive migration on verified catalog and tested staging.
+- Proposed clean-start scope: remove or isolate obsolete test financial movements and legacy treasury configuration through a reviewed one-time maintenance procedure, then seed only the two requested active boxes with zero opening balances and the five methods. Retain course/student/enrollment setup by default; only modify test records as needed for consistent accounting. Preserve authentication, admin/RBAC, branding, notification settings and unrelated tables. Do not use blanket database reset, disable normal protections permanently, or generate false offsetting financial history just to carry fictitious balances forward. Exact cleanup SQL, dependencies, notification side effects and rollback must be reviewed before execution.
+- Next exact step: establish verified backup/restore or usable isolated staging and fresh baseline tests/hosting check; draft P02 schema, permission design and scoped pre-launch cleanup/seed from verified catalog. User authorizes modifying demo data in principle; exact hosted cleanup/migration must follow reviewed scope, tests and repository execution controls.
 - No application code or database mutations performed.
 
 ## 8. Progress and decision log
@@ -111,6 +113,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-001 | Created feature branch, verified main HEAD and CI, prepared read-only preflight and baseline report; P01 remains in progress due to live access and local DNS blockers. |
 
 | 2026-12-17 | FMV2-002 | Connected Supabase; read-only live schema, constraints, grants, triggers, migration ledger and legacy dependencies verified; security finding documented; backup/staging and fresh tests pending. |
+
+| 2026-12-17 | FMV2-003 / FM-D18 | User explicitly confirmed no real transactions; platform not launched; all existing values are demo and may be modified. Updated clean-start design; no DB mutations or new tests. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
