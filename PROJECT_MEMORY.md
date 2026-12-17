@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020A | Guarded release rehearsal passed; production backup blocked.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020B | Encrypted backup workflow fixture passed; owner secrets pending.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,12 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-020A
+## 7. Latest checkpoint — FMV2-020B
+- User approved GitHub Actions backup from mobile without paid upgrade. Added branch-only workflow .github/workflows/fmv2-encrypted-backup.yml and scripts/fmv2-encrypted-backup.sh. CLI pinned 2.122.1, roles/schema/data export, AES256 GPG encryption, archive byte round-trip/checksums, temporary cleanup, encrypted-only one-day artifact. No production export until exact request commit and owner environment secrets. 
+- Initial YAML validation failure fixed at 052431d70b5fd9e4e9e886368edf388415638e33. [Run 50001773080](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50001773080) fixture job 154129552586 success 8/8 steps, CLI exports and fixture restore 2/2 rows, encryption round-trip verified in logs; production job skipped.
+- FM-D50: owner-created restricted fmv2-backup environment, secrets FMV2_DB_URL and FMV2_BACKUP_PASSPHRASE (strong random >=32 chars; no values in chat/repo). [Runbook](docs/FMV2_020B_ENCRYPTED_BACKUP_RUNBOOK.md). Next: owner adds both secrets from mobile and confirms write quiescence; explicit request marker, verify encrypted artifact, restore actual backup on isolated compatible Supabase, complete release gates. Three separate dump snapshots require quiescence. No live backup, production SQL mutation, main merge or deployment.
+
+### Previous checkpoint — FMV2-020A
 - Read-only production counts confirmed 5 payments, 2 expenses, 2 transfers, 3 zero-opening boxes; no incoming movement FK/TRUNCATE trigger; outbox sent only at inspection. No production writes.
 - Commit ce8f7b19e751cc07f035acf0d80ed231c2a5f1b6 adds guarded scoped cleanup, maintenance outbox isolation and CI rehearsal using inspected actual movement/notification guard bodies. [SQL CI 50000371334](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50000371334), job 154124919293, success 10/10 steps, 12 prior contract blocks, cleanup/seed/cutover/notification isolation and rollback, committed synthetic rehearsal, concurrency 3/3 verified. FM-D49: no CASCADE, no identity reset, preserve audit, suppress maintenance-only deliveries.
 - [Release candidate report](docs/FMV2_020A_RELEASE_CANDIDATE_REPORT.md) includes owner-controlled CLI backup and restore procedure. Free plan, no connector full backup/export tool. NO-GO until verified backup/restore, exact reviewed cleanup scope and maintenance isolation, final migration review, hosted frontend/login acceptance and explicit production approval. Never put backups or credentials in repo/chat.
@@ -230,6 +235,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-019 / FM-D48 | Actual staging SQL acceptance 12/12 and rollback verified; backup, final seed/cutover and hosted frontend acceptance pending. |
 
 | 2026-12-17 | FMV2-020A / FM-D49 | Guarded cleanup/seed/cutover and notification isolation rehearsal passed. Production backup/restore hard gate; no hosted production changes. |
+
+| 2026-12-17 | FMV2-020B / FM-D50 | Encrypted GitHub Actions backup prepared and fixture export/restore/encryption passed. Production export skipped, owner environment secrets and restore gate pending. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
