@@ -56,3 +56,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f /tmp/fmv2-contract.sql
           test "$(psql -X -Atc "select to_regclass('public.payment_methods') is null")" = t
           echo 'Verified rollback and synthetic contract.'
+
+      - name: Commit release rehearsal to disposable database only
+        run: bash docs/fmv2-drafts/P02_ci_release_rehearsal.sh
+      - name: Independent session concurrency checks
+        run: bash docs/fmv2-drafts/P02_ci_concurrency.sh
