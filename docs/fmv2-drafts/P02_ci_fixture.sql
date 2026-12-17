@@ -33,13 +33,13 @@ CREATE TABLE public.payments(payment_id uuid PRIMARY KEY DEFAULT gen_random_uuid
 CREATE TABLE public.expenses(expense_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),cash_box_id uuid REFERENCES public.cash_boxes,amount numeric(10,2),voided_at timestamptz);
 CREATE TABLE public.cash_box_transfers(transfer_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),from_box_id uuid REFERENCES public.cash_boxes,to_box_id uuid REFERENCES public.cash_boxes,amount numeric(10,2));
 -- Minimal simulated immutability, not the real trigger implementations.
-CREATE FUNCTION private.fixture_box_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION public.prevent_cash_box_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
  IF TG_OP='DELETE' THEN RAISE EXCEPTION 'fixture hard delete blocked'; END IF;
  IF NEW.cash_box_id IS DISTINCT FROM OLD.cash_box_id OR NEW.opening_balance IS DISTINCT FROM OLD.opening_balance THEN RAISE EXCEPTION 'fixture immutable box'; END IF;
  RETURN NEW;
 END; $$;
-CREATE TRIGGER fixture_box_guard BEFORE UPDATE OR DELETE ON public.cash_boxes FOR EACH ROW EXECUTE FUNCTION private.fixture_box_guard();
+CREATE TRIGGER fixture_box_guard BEFORE UPDATE OR DELETE ON public.cash_boxes FOR EACH ROW EXECUTE FUNCTION public.prevent_cash_box_mutation();
 INSERT INTO public.cash_boxes(name,type) VALUES ('Legacy cash','Main'),('Legacy bank','Main'),('Legacy wallet','Main');
 INSERT INTO public.courses VALUES ('10000000-0000-0000-0000-000000000001','CMA','Active'),('10000000-0000-0000-0000-000000000002','System','Active'),('10000000-0000-0000-0000-000000000003','Closed course','Closed');
 INSERT INTO public.enrollments(student_id,course_id,agreed_cost,status,agreed_currency)
@@ -69,3 +69,5 @@ LANGUAGE plpgsql AS $$ DECLARE v public.expenses%ROWTYPE; BEGIN
  RETURN v;
 END; $$;
 REVOKE ALL ON FUNCTION public.void_payment(uuid,text),public.void_expense(uuid,text) FROM PUBLIC,anon,authenticated;
+
+CREATE FUNCTION private.fixture_box_guard() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END; $$;

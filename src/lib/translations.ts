@@ -3,6 +3,12 @@ import type { Locale } from '@/context/localeState';
 
 // Arabic product vocabulary: الدورة التدريبية، التسجيل، الدفعة، سند السداد، المصروف، الخزنة، مدير النظام، مالك المنصة، سجل التدقيق.
 const en: Record<string, string> = {
+  "تعذر الحذف.": "Could not delete.",
+  "حذف الخزنة نهائيًا": "Permanently delete cash box",
+  "حذف طريقة الدفع نهائيًا": "Permanently delete payment method",
+  "حذف نهائي": "Delete permanently",
+  "الحذف نهائي ومسموح فقط للخزنة المؤرشفة غير المستخدمة وذات رصيد افتتاحي صفري.": "Permanent deletion is limited to archived, unused boxes with zero opening balances.",
+  "الحذف نهائي ومسموح فقط لطريقة دفع معطلة لم تستخدم في أي معاملة.": "Permanent deletion is limited to disabled methods with no transaction history.",
   "مؤشرات كل دورة نشطة": "Active course overview",
   "الأعداد والمبالغ تخص التسجيلات النشطة في كل دورة.": "Counts and amounts cover active enrollments in each course.",
   "تعذر تحميل أعداد الطلاب.": "Could not load student counts.",

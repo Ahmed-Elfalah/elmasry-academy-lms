@@ -47,6 +47,8 @@ jobs:
             sed -e '/^BEGIN;$/d' -e '/^ROLLBACK;$/d' docs/fmv2-drafts/P02_cutover_prototype.sql
             cat docs/fmv2-drafts/P02_ci_assertions.sql
             cat docs/fmv2-drafts/P02_cutover_assertions.sql
+            cat docs/fmv2-drafts/P02_removal_prototype.sql
+            cat docs/fmv2-drafts/P02_removal_assertions.sql
             echo 'ROLLBACK;'
           } > /tmp/fmv2-contract.sql
           psql -X -v ON_ERROR_STOP=1 -f /tmp/fmv2-contract.sql

@@ -1,7 +1,7 @@
 import { translate } from '@/lib/translations';
 import { translateTemplate } from '@/lib/translations';
 import { useState } from 'react';
-import { Plus, ArrowRightLeft, Archive, History, Pencil, RotateCcw } from 'lucide-react';
+import { Plus, ArrowRightLeft, Archive, History, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useQuery } from '@/lib/useQuery';
 import { supabase } from '@/lib/supabase';
 import { Badge } from '@/components/ui/Badge';
@@ -36,6 +36,9 @@ export function CashBoxesPage() {
   const [ledgerTarget, setLedgerTarget] = useState<CashBoxBalance | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<CashBoxBalance | null>(null);
   const [archiving, setArchiving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<CashBoxBalance | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [archiveError, setArchiveError] = useState<string | null>(null);
 
   const { data: boxes, loading, error: queryError, refetch } = useQuery<CashBoxBalance[]>(async () => {
@@ -72,6 +75,16 @@ export function CashBoxesPage() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!authorizationReady || !isOwner || !deleteTarget || deleting) return;
+    setDeleting(true); setDeleteError(null);
+    try {
+      const {data,error} = await supabase.rpc('rbac_fmv2_delete_cash_box',{p_box_id:deleteTarget.cash_box_id});
+      if (error || data !== true) { setDeleteError(error?.message || translate('تعذر الحذف.')); return; }
+      setDeleteTarget(null); refetch();
+    } catch { setDeleteError(translate('تعذر الحذف.')); }
+    finally { setDeleting(false); }
+  };
   if (loading) return <PageLoader />;
   if (queryError) return <Alert variant="error">{queryError}<button type="button" className="btn-secondary ms-2" onClick={refetch}>{translate('إعادة المحاولة')}</button></Alert>;
 
@@ -193,6 +206,7 @@ export function CashBoxesPage() {
                         </button>
                         {canEditCashBox && <button onClick={() => setEditTarget(box)} className="btn-ghost text-xs" title={translate('تعديل الخزنة')}><Pencil size={14} /> {translate('تعديل')}</button>}
                         {canArchiveCashBox && <button onClick={() => setArchiveTarget(box)} className="btn-ghost text-xs" title={translate('استعادة الخزنة')}><RotateCcw size={14} /> {translate('استعادة')}</button>}
+                        {authorizationReady && isOwner && <button type="button" className="btn-ghost text-xs text-rose-400" title={translate('حذف الخزنة نهائيًا')} onClick={() => {setDeleteError(null);setDeleteTarget(box);}}><Trash2 size={14}/></button>}
                         <Badge variant="gray">{translate("مؤرشفة")}</Badge>
                       </div>
                     </div>
@@ -212,6 +226,11 @@ export function CashBoxesPage() {
       <CashBoxForm open={formOpen} onClose={() => setFormOpen(false)} onSaved={refetch} />
       <TransferForm open={transferOpen} onClose={() => setTransferOpen(false)} onSaved={refetch} cashBoxes={activeBoxes} />
       <CashBoxLedgerModal open={!!ledgerTarget} onClose={() => setLedgerTarget(null)} box={ledgerTarget} />
+      <ConfirmDialog open={!!deleteTarget} onClose={() => {if (!deleting) setDeleteTarget(null);}} onConfirm={handleDelete}
+        title={translate('حذف الخزنة نهائيًا')} message={translate('الحذف نهائي ومسموح فقط للخزنة المؤرشفة غير المستخدمة وذات رصيد افتتاحي صفري.')}
+        confirmLabel={translate('حذف نهائي')} loading={deleting}>
+        {deleteError && <Alert variant="error">{deleteError}</Alert>}
+      </ConfirmDialog>
       <ConfirmDialog
         open={!!archiveTarget}
         onClose={() => {

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Plus, Pencil, Wallet, CreditCard } from 'lucide-react';
+import { Plus, Pencil, Wallet, CreditCard, Trash2 } from 'lucide-react';
 import { translate } from '@/lib/translations';
 import { useQuery } from '@/lib/useQuery';
 import { supabase } from '@/lib/supabase';
 import { Badge } from '@/components/ui/Badge';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Alert } from '@/components/ui/Alert';
 import { Modal } from '@/components/ui/Modal';
 import { Input, Select, FormActions } from '@/components/ui/Form';
@@ -84,6 +85,18 @@ export function PaymentMethodsPanel({ boxes }: { boxes: CashBoxBalance[] }) {
     }
   });
   const methods = data ?? [];
+  const [deleteTarget,setDeleteTarget] = useState<PaymentMethodConfig | null>(null);
+  const [deleting,setDeleting] = useState(false);
+  const [deleteError,setDeleteError] = useState<string | null>(null);
+  const remove = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);setDeleteError(null);
+    try {
+      const {data,error} = await supabase.rpc('rbac_fmv2_delete_method',{p_method_id:deleteTarget.payment_method_id});
+      if (error || data !== true) {setDeleteError(error?.message || translate('تعذر الحذف.'));return;}
+      setDeleteTarget(null);refetch();
+    } catch {setDeleteError(translate('تعذر الحذف.'));} finally {setDeleting(false);}
+  };
   return (
     <section className="card-surface p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -105,10 +118,14 @@ export function PaymentMethodsPanel({ boxes }: { boxes: CashBoxBalance[] }) {
               </div>
               <p className="flex gap-2 items-center text-sm text-obsidian-300"><Wallet size={15}/><span className="break-words">{boxes.find(b => b.cash_box_id === m.cash_box_id)?.name ?? m.cash_box_name}</span></p>
               <button type="button" className="btn-secondary text-xs" onClick={() => setEditor({method:m})}><Pencil size={14}/>{translate('تعديل')}</button>
+              {!m.is_active && <button type="button" className="btn-ghost text-xs text-rose-400" onClick={() => {setDeleteError(null);setDeleteTarget(m);}}><Trash2 size={14}/>{translate('حذف نهائي')}</button>}
             </article>
           ))}
         </div>
       )}
+      <ConfirmDialog open={!!deleteTarget} onClose={() => {if (!deleting) setDeleteTarget(null);}} onConfirm={remove}
+        title={translate('حذف طريقة الدفع نهائيًا')} message={translate('الحذف نهائي ومسموح فقط لطريقة دفع معطلة لم تستخدم في أي معاملة.')}
+        confirmLabel={translate('حذف نهائي')} loading={deleting}>{deleteError && <Alert variant="error">{deleteError}</Alert>}</ConfirmDialog>
       {editor && <MethodEditor method={editor.method} boxes={boxes} onClose={() => setEditor(null)} onSaved={refetch}/>}
     </section>
   );
