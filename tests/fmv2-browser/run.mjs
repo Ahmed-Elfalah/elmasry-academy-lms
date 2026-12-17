@@ -84,6 +84,20 @@ try{
   assert.match(await course.innerText(),/CMA/);
   assert.equal(await d.locator('select').count(),1,'only the payment method remains a native select');
  });
+ await scenario('payment-search-pagination','view=payment&many=1',async p=>{
+  const d=p.getByRole('dialog');
+  const student=d.getByRole('combobox',{name:'Student name'});
+  const course=d.getByRole('combobox',{name:'Course name'});
+  await student.click();
+  await d.getByRole('searchbox',{name:'Search student name...'}).fill('Beyond Page');
+  await d.getByRole('option',{name:'Beyond Page Student',exact:true}).click();
+  await course.click();
+  await d.getByRole('searchbox',{name:'Search course name...'}).fill('System');
+  await d.getByRole('option',{name:/System/}).click();
+  assert.match(await course.innerText(),/System/);
+  const calls=await rpcCalls(p,'rbac_list_enrollments_v2');
+  assert.deepEqual(calls.map(call=>call.args.p_offset),[0,500]);
+ });
  await scenario('payment-searchable-mobile-rtl','view=payment&lang=ar',async p=>{
   const d=p.getByRole('dialog');
   assert.equal(await p.locator('html').getAttribute('dir'),'rtl');
@@ -193,5 +207,5 @@ try{
   assert.equal(await p.evaluate(()=>sessionStorage.getItem('fmv2.pending-payment.v1')),null);
   await p.getByRole('button',{name:'Reviewed',exact:true}).click();
  });
- console.log('FMV2 BROWSER PASS '+passed+'/14');
+ console.log('FMV2 BROWSER PASS '+passed+'/15');
 }finally{await browser.close();}

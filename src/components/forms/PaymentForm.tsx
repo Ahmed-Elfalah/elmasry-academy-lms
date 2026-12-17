@@ -12,6 +12,27 @@ import { PaymentRecoveryDialog, recoveryGate } from '@/components/PaymentRecover
 import { newPaymentRequest, submitPayment, validPaymentAmount } from '@/lib/fmv2Payments';
 import type { PendingPayment } from '@/lib/fmv2Payments';
 
+const PAYMENT_ENROLLMENT_PAGE_SIZE = 500;
+
+async function loadAllPaymentEnrollments(): Promise<EnrollmentBalance[]> {
+  const rows: EnrollmentBalance[] = [];
+  let offset = 0;
+  while (true) {
+    const { data, error } = await supabase.rpc('rbac_list_enrollments_v2', {
+      p_search: null,
+      p_limit: PAYMENT_ENROLLMENT_PAGE_SIZE,
+      p_offset: offset,
+      p_student_id: null,
+      p_course_id: null,
+    });
+    if (error) throw new Error(error.message);
+    const page = (data ?? []) as EnrollmentBalance[];
+    rows.push(...page);
+    if (page.length < PAYMENT_ENROLLMENT_PAGE_SIZE) return rows;
+    offset += PAYMENT_ENROLLMENT_PAGE_SIZE;
+  }
+}
+
 interface PaymentFormProps {
   open: boolean;
   onClose: () => void;
@@ -50,10 +71,10 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
       setRecoverToken(recoveryGate());
 
       Promise.all([
-        supabase.rpc('rbac_list_enrollments_v2', { p_search: null, p_limit: 500, p_offset: 0 }),
+        loadAllPaymentEnrollments(),
         supabase.rpc('rbac_fmv2_payment_options'),
-      ]).then(([enrRes, boxRes]) => {
-        const enrollmentRows = ((enrRes.data ?? []) as EnrollmentBalance[]).filter(
+      ]).then(([allEnrollments, boxRes]) => {
+        const enrollmentRows = allEnrollments.filter(
           (enrollment) => enrollment.enrollment_status !== 'Dropped'
         );
         setEnrollments(enrollmentRows);
@@ -61,13 +82,17 @@ export function PaymentForm({ open, onClose, onSaved, preselectedEnrollmentId }:
         if (initialEnrId) {
           const pre = enrollmentRows.find((e) => e.enrollment_id === initialEnrId);
           if (pre) setSelectedStudentId(pre.student_id);
+          else {
+            setSelectedStudentId('');
+            setSelectedEnrollment('');
+          }
         } else {
           setSelectedStudentId('');
         }
 
-        if (enrRes.error || boxRes.error) setError(enrRes.error?.message || boxRes.error?.message || translate('تعذر تحميل طرق الدفع.'));
+        if (boxRes.error) setError(boxRes.error.message || translate('تعذر تحميل طرق الدفع.'));
         setMethods((boxRes.data ?? []) as PaymentMethodOption[]);
-      }).catch(() => setError(translate('تعذر تحميل طرق الدفع.')));
+      }).catch((err) => setError(err instanceof Error ? err.message : translate('تعذر تحميل طرق الدفع.')));
     }
   }, [open, preselectedEnrollmentId]);
 
