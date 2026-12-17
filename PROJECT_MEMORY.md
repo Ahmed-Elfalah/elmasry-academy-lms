@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-012 | Course dashboard cards and aggregate integration compiled; CI passed.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-013 | Isolated Chromium 9/9 passed; custom receipt labels preserved.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -60,7 +60,7 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | P04 Methods | UI add/edit/reassign/archive/restore/safe unused-only removal, five exact initial methods, dynamic box/method additions, permission and localization checks. | IN PROGRESS — management UI implemented, CI passed; browser checks pending |
 | P05 Integration | PaymentForm, QuickEnrollModal, history, filters, receipts, Excel, ledger, void/reversal, audit; server enforces automatic routing and preserves historical records. | IN PROGRESS — dynamic payment forms and history filter implemented; browser checks pending |
 | P06 Dashboard | Dynamic per-course student counts and separate financial cards, EGP/USD split, correct totals beyond 500, role visibility, responsive existing design. | IN PROGRESS — dynamic cards and permission-scoped aggregate RPC integration implemented; browser checks pending |
-| P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | NOT STARTED |
+| P07 QA and release | All acceptance tests, migration rehearsal, approved preview/live verification, documentation and rollback; no unverified release claims. | IN PROGRESS — isolated browser 9/9 passed; real-schema and release gates pending |
 
 ### Technical guardrails
 - Stable method ID/name/cash_box_id/active state/audit fields and suitable unique constraints; choose exact SQL after real catalog inspection. Use safe SECURITY DEFINER search_path, explicit permission checks and narrow grants. No direct financial table writes from UI.
@@ -92,7 +92,14 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-012
+## 7. Latest checkpoint — FMV2-013
+- P07 started. Added tests/fmv2-browser harness and branch-only browser CI using actual React pages/forms with synthetic mocked APIs, auth/locale, blocked external requests; no production test credentials or deployed services.
+- Verified [browser CI 49991593261](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49991593261) 8/8 on commit 29398d5cc7d1fedc99ba347d8a04992e17cb357d. Fixed ReceiptModal and StudentDetailsPage to preserve custom method labels verbatim, commit 94b8dc4e5995b097c842bbe03a4cb16373fdb33b; verified expanded [browser CI 49991801028](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49991801028) 9/9, job 154096983737, screenshot artifact upload. Logs inspected.
+- Latest [frontend CI 49991801064](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49991801064) success 10/10 workflow steps, Telegram 12/12, typecheck/lint/build passed. [QA report](docs/FMV2_013_BROWSER_QA_REPORT.md), updated commit e01e0181f3bb536573013e1fb6e52b344c4cfc03.
+- FM-D38: isolated browser scenarios with network guard. FM-D39: preserve custom historical method labels. Covered dashboard owner/operational/finance/RTL mobile, box rename/method add-disable, reader gate, payment retry, quick-enrollment recovery and receipt label. Mocked backend, no full real-schema E2E or manual screenshot review.
+- P01/P02 remain open; P03–P06 acceptance still incomplete, P07 started. Next: safe unused-only removal and durable payment recovery, verify backup/real-schema staging, finalize and rehearse migration/cleanup/audit/concurrency, validate actual integrated release. No hosted DB changes, main merge or deployment.
+
+### Previous checkpoint — FMV2-012
 - P06 implementation: DashboardPage now uses separate operational and finance aggregate RPCs; CourseDashboardCards renders dynamic course cards by UUID with active enrollment counts, EGP/USD expected/collected/remaining, ratio and overpayment. General student count separate; cash box and recent transactions sections preserved.
 - Tested commit e29d5adea4b10c12eca7522158267c11b9919366. Frontend CI [49990853161](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/49990853161) success, 10/10 steps, Telegram 12/12; typecheck/lint/build passed. No browser or hosted calls. Prior synthetic aggregate SQL verification remains applicable.
 - [FMV2-012 report](docs/FMV2_012_COURSE_DASHBOARD_REPORT.md), commit a0c9939806f8d05c1532cfe49f87ed8b238a55e2.
@@ -159,6 +166,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-011 / FM-D35–36 | Dynamic payment forms and history filter implemented; frontend CI 49990264708 passed. Session-scoped retry and partial enrollment recovery; no hosted changes. |
 
 | 2026-12-17 | FMV2-012 / FM-D37 | Course dashboard cards and server aggregate integration implemented; frontend CI 49990853161 passed. No hosted changes. |
+
+| 2026-12-17 | FMV2-013 / FM-D38–39 | Isolated Chromium 9/9 and frontend CI passed; fixed preservation of custom receipt/student history labels. See QA report; no hosted changes. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
