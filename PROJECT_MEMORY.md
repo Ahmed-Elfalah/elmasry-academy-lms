@@ -1,5 +1,5 @@
 # PROJECT MEMORY — Elmasry Academy LMS
-Living handoff and execution ledger | Updated 2026-12-17 | FMV2-019 | Hosted staging rollback SQL acceptance 12/12 passed.
+Living handoff and execution ledger | Updated 2026-12-17 | FMV2-020A | Guarded release rehearsal passed; production backup blocked.
 Repository: https://github.com/Ahmed77khaled/elmasry-academy-lms
 
 ## 0. Resume prompt
@@ -92,7 +92,13 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 5. Update this file in active branch before ending each work session. If user authorizes commit/push, include the memory update. Do not claim unmerged work is on main. If write access is missing, return handoff text and disclose not persisted. Inspect open PRs/feature branches in new sessions.
 6. Maintain dated append-only log below; update phase ledger and latest checkpoint; add decision IDs for scope changes. Detailed plan/decision/changelog/migration/test/release notes can live in docs/ with links here. Do not overwrite history.
 
-## 7. Latest checkpoint — FMV2-019
+## 7. Latest checkpoint — FMV2-020A
+- Read-only production counts confirmed 5 payments, 2 expenses, 2 transfers, 3 zero-opening boxes; no incoming movement FK/TRUNCATE trigger; outbox sent only at inspection. No production writes.
+- Commit ce8f7b19e751cc07f035acf0d80ed231c2a5f1b6 adds guarded scoped cleanup, maintenance outbox isolation and CI rehearsal using inspected actual movement/notification guard bodies. [SQL CI 50000371334](https://github.com/Ahmed77khaled/elmasry-academy-lms/actions/runs/50000371334), job 154124919293, success 10/10 steps, 12 prior contract blocks, cleanup/seed/cutover/notification isolation and rollback, committed synthetic rehearsal, concurrency 3/3 verified. FM-D49: no CASCADE, no identity reset, preserve audit, suppress maintenance-only deliveries.
+- [Release candidate report](docs/FMV2_020A_RELEASE_CANDIDATE_REPORT.md) includes owner-controlled CLI backup and restore procedure. Free plan, no connector full backup/export tool. NO-GO until verified backup/restore, exact reviewed cleanup scope and maintenance isolation, final migration review, hosted frontend/login acceptance and explicit production approval. Never put backups or credentials in repo/chat.
+- P01/P02/P07 open. No production mutation, main merge or deployment. Next action is verified secure backup, not another synthetic test cycle.
+
+### Previous checkpoint — FMV2-019
 - Hosted staging SQL acceptance returned "12/12 PASS; all test rows rolled back" from P03_staging_rollback_acceptance.sql. Actual installed RPCs tested routing, currencies, course aggregates, idempotency, overpayment, recovery/seals/cross-actor denial, history, safe deletion, void and unauthenticated denial. Existing staging records preserved; receipt sequence may advance.
 - FM-D48: hosted rollback acceptance without overwriting staging history. [Report](docs/FMV2_019_STAGING_ACCEPTANCE_REPORT.md). Privileged SQL with simulated JWT subjects, not actual browser/API/login E2E. Prior browser mock 12/12 and synthetic concurrency 3/3 separate.
 - Next FMV2-020 release preparation: backup/restore evidence, exact cleanup/seed/cutover plan and approval, audit/grants/parity review, hosted frontend acceptance. P01/P02/P07 open. No production mutation or deployment.
@@ -222,6 +228,8 @@ First method was interpreted as InstaPay in the recap accepted by user. Cash box
 | 2026-12-17 | FMV2-018B / FM-D47 | Staging baseline and additive install verified; 11 new RPCs, 18 RLS tables; old payments preserved; seed/cutover pending. |
 
 | 2026-12-17 | FMV2-019 / FM-D48 | Actual staging SQL acceptance 12/12 and rollback verified; backup, final seed/cutover and hosted frontend acceptance pending. |
+
+| 2026-12-17 | FMV2-020A / FM-D49 | Guarded cleanup/seed/cutover and notification isolation rehearsal passed. Production backup/restore hard gate; no hosted production changes. |
 
 ### Template for every subsequent checkpoint
 - Date / session / phase:
